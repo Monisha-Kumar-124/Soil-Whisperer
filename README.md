@@ -6,6 +6,13 @@
 
 ---
 
+## Live Preview
+
+- **Deployed URL**: https://soil-whisperer-hjin55ulna-el.a.run.app *(Google Cloud Run Starter Tier, `asia-south1`)*
+- **Demo Account**: `demo@soilwhisperer.com` / `DemoFarm123!` *(clearly labeled `demo_sample` data; you can also register your own account — note that preview SQLite storage at `/tmp/soil_whisperer.db` resets on container restarts)*
+
+---
+
 ## Problem Statement
 
 Many small and medium-scale farmers rely on guesswork, fixed watering schedules, or isolated visual observations. This leads to over- or under-irrigation, unnecessary electricity and water usage, nutrient imbalance, preventable crop stress, and inconsistent harvest planning.
