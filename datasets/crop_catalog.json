@@ -1,0 +1,728 @@
+{
+  "Rice": {
+    "name": "Rice",
+    "family": "Poaceae",
+    "is_legume": false,
+    "root_depth": "shallow",
+    "optimal_n": [70, 110],
+    "optimal_p": [35, 60],
+    "optimal_k": [35, 55],
+    "optimal_ph": [5.5, 6.8],
+    "optimal_temp": [21, 32],
+    "optimal_humidity": [72, 92],
+    "optimal_rainfall": [160, 290],
+    "optimal_moisture": [65, 90],
+    "preferred_soil_types": ["Clayey", "Alluvial", "Clay Loam"],
+    "kc_stages": {"initial": 1.05, "development": 1.15, "mid_season": 1.20, "late_season": 0.90},
+    "maturity_days": {
+      "min_total": 120,
+      "max_total": 150,
+      "stages_min": {"initial": 25, "development": 30, "mid_season": 40, "late_season": 25},
+      "stages_max": {"initial": 30, "development": 35, "mid_season": 55, "late_season": 30},
+      "source": "FAO-56 Irrigation and Drainage Paper 56"
+    },
+    "rotation_next": [
+      {"crop": "Lentil", "reason": "Nitrogen-fixing legume breaks cereal disease cycles and restores soil nitrogen after paddy."},
+      {"crop": "Chickpea", "reason": "Deep-rooted pulse utilizes residual soil moisture effectively in the post-monsoon cycle."},
+      {"crop": "Soybean", "reason": "Replenishes organic nitrogen and reduces weed pressure in rice-based cropping systems."}
+    ],
+    "harvest_indicators": [
+      "80–85% of panicles turn golden-yellow and droop naturally.",
+      "Grains at the base of the panicle feel firm and hard rather than milky.",
+      "Grain moisture typically falls near 20–24% prior to drying."
+    ]
+  },
+  "Wheat": {
+    "name": "Wheat",
+    "family": "Poaceae",
+    "is_legume": false,
+    "root_depth": "medium",
+    "optimal_n": [75, 120],
+    "optimal_p": [35, 65],
+    "optimal_k": [30, 55],
+    "optimal_ph": [6.0, 7.5],
+    "optimal_temp": [14, 24],
+    "optimal_humidity": [45, 70],
+    "optimal_rainfall": [50, 110],
+    "optimal_moisture": [45, 68],
+    "preferred_soil_types": ["Loamy", "Alluvial", "Clay Loam"],
+    "kc_stages": {"initial": 0.40, "development": 0.80, "mid_season": 1.15, "late_season": 0.35},
+    "maturity_days": {
+      "min_total": 120,
+      "max_total": 150,
+      "stages_min": {"initial": 15, "development": 25, "mid_season": 50, "late_season": 30},
+      "stages_max": {"initial": 15, "development": 30, "mid_season": 65, "late_season": 40},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Barley/Oats/Wheat)"
+    },
+    "rotation_next": [
+      {"crop": "Soybean", "reason": "Fixes atmospheric nitrogen depleted by wheat and disrupts cereal root pests."},
+      {"crop": "Green Bean", "reason": "Short-duration legume restores surface nitrogen quickly between grain cycles."},
+      {"crop": "Groundnut", "reason": "Improves soil structure and adds organic residue in sandy loam soils."}
+    ],
+    "harvest_indicators": [
+      "Straw and spikes turn completely golden-brown and dry.",
+      "Kernels resist denting when pressed with a fingernail (hard dough stage).",
+      "Grain moisture drops to roughly 12–14% for safe storage."
+    ]
+  },
+  "Maize": {
+    "name": "Maize",
+    "family": "Poaceae",
+    "is_legume": false,
+    "root_depth": "deep",
+    "optimal_n": [65, 105],
+    "optimal_p": [35, 60],
+    "optimal_k": [20, 40],
+    "optimal_ph": [5.5, 7.2],
+    "optimal_temp": [19, 29],
+    "optimal_humidity": [55, 78],
+    "optimal_rainfall": [60, 120],
+    "optimal_moisture": [50, 72],
+    "preferred_soil_types": ["Loamy", "Alluvial", "Black"],
+    "kc_stages": {"initial": 0.40, "development": 0.80, "mid_season": 1.20, "late_season": 0.50},
+    "maturity_days": {
+      "min_total": 125,
+      "max_total": 180,
+      "stages_min": {"initial": 20, "development": 35, "mid_season": 40, "late_season": 30},
+      "stages_max": {"initial": 30, "development": 50, "mid_season": 60, "late_season": 40},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Maize, grain)"
+    },
+    "rotation_next": [
+      {"crop": "Soybean", "reason": "Classic cereal-legume rotation replenishes heavy nitrogen demand from maize."},
+      {"crop": "Pea", "reason": "Cool-season legume suppresses weeds and boosts microbial fertility."},
+      {"crop": "Groundnut", "reason": "Breaks maize stem-borer cycles while building organic nitrogen."}
+    ],
+    "harvest_indicators": [
+      "Outer husks turn dry, papery, and pale brown.",
+      "A distinct black layer forms at the base of kernels attached to the cob.",
+      "Kernels feel hard and glossy with moisture around 20–25% for mechanical shelling or lower for drying."
+    ]
+  },
+  "Cotton": {
+    "name": "Cotton",
+    "family": "Malvaceae",
+    "is_legume": false,
+    "root_depth": "deep",
+    "optimal_n": [100, 140],
+    "optimal_p": [35, 60],
+    "optimal_k": [18, 35],
+    "optimal_ph": [5.8, 7.8],
+    "optimal_temp": [22, 31],
+    "optimal_humidity": [65, 85],
+    "optimal_rainfall": [60, 105],
+    "optimal_moisture": [45, 68],
+    "preferred_soil_types": ["Black", "Loamy", "Red"],
+    "kc_stages": {"initial": 0.35, "development": 0.75, "mid_season": 1.15, "late_season": 0.65},
+    "maturity_days": {
+      "min_total": 180,
+      "max_total": 195,
+      "stages_min": {"initial": 30, "development": 50, "mid_season": 55, "late_season": 45},
+      "stages_max": {"initial": 30, "development": 50, "mid_season": 65, "late_season": 50},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Cotton/Flax)"
+    },
+    "rotation_next": [
+      {"crop": "Chickpea", "reason": "Deep taproot breaks soil compaction and fixes nitrogen after long cotton season."},
+      {"crop": "Groundnut", "reason": "Interrupts bollworm life cycle and rebuilds topsoil fertility."},
+      {"crop": "Sorghum", "reason": "Resilient cereal scavenges residual deep-profile nutrients and adds high biomass."}
+    ],
+    "harvest_indicators": [
+      "Bolls split cleanly open exposing fluffy, dry white lint.",
+      "Leaves begin senescing and drying in the late season.",
+      "Pick only when morning dew has evaporated to prevent fiber staining."
+    ]
+  },
+  "Sugarcane": {
+    "name": "Sugarcane",
+    "family": "Poaceae",
+    "is_legume": false,
+    "root_depth": "deep",
+    "optimal_n": [110, 160],
+    "optimal_p": [45, 75],
+    "optimal_k": [50, 85],
+    "optimal_ph": [6.0, 7.6],
+    "optimal_temp": [24, 34],
+    "optimal_humidity": [65, 85],
+    "optimal_rainfall": [120, 220],
+    "optimal_moisture": [58, 78],
+    "preferred_soil_types": ["Alluvial", "Loamy", "Black"],
+    "kc_stages": {"initial": 0.45, "development": 0.85, "mid_season": 1.25, "late_season": 0.75},
+    "maturity_days": {
+      "min_total": 160,
+      "max_total": 230,
+      "stages_min": {"initial": 25, "development": 35, "mid_season": 60, "late_season": 40},
+      "stages_max": {"initial": 45, "development": 65, "mid_season": 80, "late_season": 40},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Sugarcane)"
+    },
+    "rotation_next": [
+      {"crop": "Soybean", "reason": "Restores organic matter and nitrogen after heavy nutrient extraction by cane."},
+      {"crop": "Green Bean", "reason": "Fast-growing cover legume rebuilds surface soil biology."},
+      {"crop": "Wheat", "reason": "Balanced winter cereal following cane harvest helps reset weed cycles."}
+    ],
+    "harvest_indicators": [
+      "Lower leaves turn dry and brown while upper canopy slows elongation.",
+      "Juice Brix reading stabilizes near peak maturity (typically 18–22% for sugar mills).",
+      "Stalks produce a metallic sound when tapped."
+    ]
+  },
+  "Tomato": {
+    "name": "Tomato",
+    "family": "Solanaceae",
+    "is_legume": false,
+    "root_depth": "medium",
+    "optimal_n": [70, 110],
+    "optimal_p": [45, 70],
+    "optimal_k": [45, 75],
+    "optimal_ph": [6.0, 6.9],
+    "optimal_temp": [20, 28],
+    "optimal_humidity": [58, 76],
+    "optimal_rainfall": [55, 100],
+    "optimal_moisture": [52, 72],
+    "preferred_soil_types": ["Loamy", "Sandy Loam", "Red"],
+    "kc_stages": {"initial": 0.60, "development": 0.85, "mid_season": 1.15, "late_season": 0.80},
+    "maturity_days": {
+      "min_total": 135,
+      "max_total": 180,
+      "stages_min": {"initial": 30, "development": 40, "mid_season": 40, "late_season": 25},
+      "stages_max": {"initial": 35, "development": 45, "mid_season": 70, "late_season": 30},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Tomato)"
+    },
+    "rotation_next": [
+      {"crop": "Green Bean", "reason": "Different botanical family avoids Solanaceae wilt/blight and restores nitrogen."},
+      {"crop": "Cabbage", "reason": "Brassicaceae crop helps suppress soil-borne nematodes after tomatoes."},
+      {"crop": "Onion", "reason": "Shallow-rooted Allium breaks bacterial wilt and leaf blight cycles."}
+    ],
+    "harvest_indicators": [
+      "Fruit attains characteristic red/orange color depending on market distance (breaker stage for transport, full ripe for local sale).",
+      "Skin is glossy and slightly yields to gentle thumb pressure.",
+      "Stem separates cleanly at the calyx joint."
+    ]
+  },
+  "Potato": {
+    "name": "Potato",
+    "family": "Solanaceae",
+    "is_legume": false,
+    "root_depth": "shallow",
+    "optimal_n": [65, 100],
+    "optimal_p": [45, 70],
+    "optimal_k": [60, 95],
+    "optimal_ph": [5.2, 6.5],
+    "optimal_temp": [14, 22],
+    "optimal_humidity": [65, 82],
+    "optimal_rainfall": [50, 95],
+    "optimal_moisture": [55, 75],
+    "preferred_soil_types": ["Sandy Loam", "Loamy", "Alluvial"],
+    "kc_stages": {"initial": 0.50, "development": 0.80, "mid_season": 1.15, "late_season": 0.75},
+    "maturity_days": {
+      "min_total": 105,
+      "max_total": 145,
+      "stages_min": {"initial": 25, "development": 30, "mid_season": 30, "late_season": 20},
+      "stages_max": {"initial": 30, "development": 35, "mid_season": 50, "late_season": 30},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Potato)"
+    },
+    "rotation_next": [
+      {"crop": "Pea", "reason": "Avoids Solanaceae late-blight carry-over while restoring soil nitrogen."},
+      {"crop": "Maize", "reason": "Deep-rooted cereal stabilizes soil loosened by potato digging."},
+      {"crop": "Carrot", "reason": "Root crop from Apiaceae utilizes potassium left in the soil profile."}
+    ],
+    "harvest_indicators": [
+      "Vines yellow and die back naturally (dehaulming complete).",
+      "Tuber skin sets firmly and does not rub off easily under gentle thumb pressure.",
+      "Harvest during cool, dry soil conditions to minimize bruising."
+    ]
+  },
+  "Carrot": {
+    "name": "Carrot",
+    "family": "Apiaceae",
+    "is_legume": false,
+    "root_depth": "medium",
+    "optimal_n": [45, 75],
+    "optimal_p": [35, 60],
+    "optimal_k": [50, 80],
+    "optimal_ph": [6.0, 6.8],
+    "optimal_temp": [14, 22],
+    "optimal_humidity": [55, 75],
+    "optimal_rainfall": [45, 85],
+    "optimal_moisture": [50, 68],
+    "preferred_soil_types": ["Sandy Loam", "Loamy"],
+    "kc_stages": {"initial": 0.70, "development": 0.85, "mid_season": 1.05, "late_season": 0.95},
+    "maturity_days": {
+      "min_total": 100,
+      "max_total": 150,
+      "stages_min": {"initial": 20, "development": 30, "mid_season": 30, "late_season": 20},
+      "stages_max": {"initial": 25, "development": 35, "mid_season": 70, "late_season": 20},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Carrot)"
+    },
+    "rotation_next": [
+      {"crop": "Green Bean", "reason": "Adds nitrogen after root crop harvest without increasing root-forking risk."},
+      {"crop": "Cabbage", "reason": "Brassica leaf crop balances soil nutrient extraction."},
+      {"crop": "Onion", "reason": "Deters carrot rust fly and interrupts soil root diseases."}
+    ],
+    "harvest_indicators": [
+      "Root shoulders reach 2–3 cm diameter and show vibrant orange color at the soil line.",
+      "Foliage remains healthy and begins slight yellowing on lower outer leaves.",
+      "Lightly loosen soil before lifting roots to prevent snapping."
+    ]
+  },
+  "Cabbage": {
+    "name": "Cabbage",
+    "family": "Brassicaceae",
+    "is_legume": false,
+    "root_depth": "shallow",
+    "optimal_n": [75, 115],
+    "optimal_p": [35, 60],
+    "optimal_k": [45, 70],
+    "optimal_ph": [6.0, 7.2],
+    "optimal_temp": [14, 22],
+    "optimal_humidity": [65, 82],
+    "optimal_rainfall": [55, 95],
+    "optimal_moisture": [55, 75],
+    "preferred_soil_types": ["Loamy", "Clay Loam", "Alluvial"],
+    "kc_stages": {"initial": 0.70, "development": 0.85, "mid_season": 1.05, "late_season": 0.95},
+    "maturity_days": {
+      "min_total": 120,
+      "max_total": 140,
+      "stages_min": {"initial": 20, "development": 25, "mid_season": 60, "late_season": 15},
+      "stages_max": {"initial": 25, "development": 30, "mid_season": 65, "late_season": 20},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Cabbage)"
+    },
+    "rotation_next": [
+      {"crop": "Pea", "reason": "Fixes nitrogen heavily drawn by leafy Brassicas and prevents clubroot build-up."},
+      {"crop": "Tomato", "reason": "Solanaceae crop follows cleanly without sharing Brassica pest complexes."},
+      {"crop": "Onion", "reason": "Allium crop utilizes leftover moisture and deters cabbage pests."}
+    ],
+    "harvest_indicators": [
+      "Heads feel compact, firm, and solid when gently squeezed.",
+      "Outer wrapper leaves curl slightly away from the mature head.",
+      "Cut heads promptly before cracking occurs from excess moisture."
+    ]
+  },
+  "Onion": {
+    "name": "Onion",
+    "family": "Amaryllidaceae",
+    "is_legume": false,
+    "root_depth": "shallow",
+    "optimal_n": [55, 90],
+    "optimal_p": [30, 55],
+    "optimal_k": [45, 75],
+    "optimal_ph": [6.0, 7.2],
+    "optimal_temp": [15, 25],
+    "optimal_humidity": [50, 72],
+    "optimal_rainfall": [35, 75],
+    "optimal_moisture": [45, 65],
+    "preferred_soil_types": ["Sandy Loam", "Loamy", "Alluvial"],
+    "kc_stages": {"initial": 0.70, "development": 0.85, "mid_season": 1.05, "late_season": 0.75},
+    "maturity_days": {
+      "min_total": 150,
+      "max_total": 210,
+      "stages_min": {"initial": 15, "development": 25, "mid_season": 70, "late_season": 40},
+      "stages_max": {"initial": 20, "development": 35, "mid_season": 110, "late_season": 45},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Onion, dry)"
+    },
+    "rotation_next": [
+      {"crop": "Green Bean", "reason": "Rebuilds nitrogen and organic matter after shallow-rooted Alliums."},
+      {"crop": "Carrot", "reason": "Breaks purple blotch and thrips pressure across beds."},
+      {"crop": "Cabbage", "reason": "Thrives on fertile soil after onion residue decomposes."}
+    ],
+    "harvest_indicators": [
+      "50–70% of onion tops soften at the neck and fall over naturally.",
+      "Outer bulb scales become papery, dry, and well-colored.",
+      "Stop irrigation 10–14 days before lifting to improve storage shelf life."
+    ]
+  },
+  "Groundnut": {
+    "name": "Groundnut",
+    "family": "Fabaceae",
+    "is_legume": true,
+    "root_depth": "medium",
+    "optimal_n": [15, 35],
+    "optimal_p": [35, 65],
+    "optimal_k": [25, 50],
+    "optimal_ph": [5.8, 7.0],
+    "optimal_temp": [22, 31],
+    "optimal_humidity": [55, 78],
+    "optimal_rainfall": [55, 110],
+    "optimal_moisture": [42, 65],
+    "preferred_soil_types": ["Sandy Loam", "Red", "Loamy"],
+    "kc_stages": {"initial": 0.40, "development": 0.75, "mid_season": 1.15, "late_season": 0.60},
+    "maturity_days": {
+      "min_total": 130,
+      "max_total": 140,
+      "stages_min": {"initial": 25, "development": 35, "mid_season": 45, "late_season": 25},
+      "stages_max": {"initial": 30, "development": 40, "mid_season": 45, "late_season": 25},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Peanut/Groundnut)"
+    },
+    "rotation_next": [
+      {"crop": "Maize", "reason": "Heavy nitrogen feeder benefits directly from legume-fixed soil nitrogen."},
+      {"crop": "Cotton", "reason": "Reduces soil-borne fungal load while capitalizing on enriched fertility."},
+      {"crop": "Millet", "reason": "Drought-tolerant cereal excels in sandy loam rotation after groundnut."}
+    ],
+    "harvest_indicators": [
+      "Leaves begin turning yellow and lower leaves start shedding.",
+      "Inner lining of mature pods shows dark brown veining (70–80% pods mature).",
+      "Kernels separate cleanly from the inner shell and have uniform testa color."
+    ]
+  },
+  "Soybean": {
+    "name": "Soybean",
+    "family": "Fabaceae",
+    "is_legume": true,
+    "root_depth": "medium",
+    "optimal_n": [15, 40],
+    "optimal_p": [40, 70],
+    "optimal_k": [30, 55],
+    "optimal_ph": [6.0, 7.0],
+    "optimal_temp": [20, 30],
+    "optimal_humidity": [58, 80],
+    "optimal_rainfall": [60, 115],
+    "optimal_moisture": [48, 70],
+    "preferred_soil_types": ["Black", "Loamy", "Alluvial"],
+    "kc_stages": {"initial": 0.40, "development": 0.80, "mid_season": 1.15, "late_season": 0.50},
+    "maturity_days": {
+      "min_total": 135,
+      "max_total": 150,
+      "stages_min": {"initial": 20, "development": 30, "mid_season": 60, "late_season": 25},
+      "stages_max": {"initial": 20, "development": 30, "mid_season": 70, "late_season": 30},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Soybean)"
+    },
+    "rotation_next": [
+      {"crop": "Wheat", "reason": "Captures nitrogen released by soybean root nodules immediately next season."},
+      {"crop": "Maize", "reason": "Proven high-yield sequence reducing synthetic nitrogen requirement."},
+      {"crop": "Sorghum", "reason": "Strengthens soil carbon and breaks soybean rust cycles."}
+    ],
+    "harvest_indicators": [
+      "95% of pods turn brown or tan and rattle when shaken.",
+      "Leaves dry and fall off the stem completely.",
+      "Seed moisture lowers to about 13–14%."
+    ]
+  },
+  "Lentil": {
+    "name": "Lentil",
+    "family": "Fabaceae",
+    "is_legume": true,
+    "root_depth": "medium",
+    "optimal_n": [12, 32],
+    "optimal_p": [55, 80],
+    "optimal_k": [15, 32],
+    "optimal_ph": [6.0, 7.6],
+    "optimal_temp": [18, 28],
+    "optimal_humidity": [55, 72],
+    "optimal_rainfall": [35, 60],
+    "optimal_moisture": [38, 58],
+    "preferred_soil_types": ["Loamy", "Clay Loam", "Alluvial"],
+    "kc_stages": {"initial": 0.40, "development": 0.75, "mid_season": 1.10, "late_season": 0.30},
+    "maturity_days": {
+      "min_total": 150,
+      "max_total": 170,
+      "stages_min": {"initial": 20, "development": 30, "mid_season": 60, "late_season": 40},
+      "stages_max": {"initial": 25, "development": 35, "mid_season": 70, "late_season": 40},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Lentil)"
+    },
+    "rotation_next": [
+      {"crop": "Rice", "reason": "Benefits from fixed nitrogen and improved topsoil tilth."},
+      {"crop": "Wheat", "reason": "Reduces pulse root-rot risk while using residual soil nitrogen."},
+      {"crop": "Maize", "reason": "Balances deep moisture uptake and heavy nitrogen demand."}
+    ],
+    "harvest_indicators": [
+      "Lower third of pods turn golden-brown while stems begin drying.",
+      "Seeds feel firm when bitten or squeezed and rattle slightly inside pods.",
+      "Harvest in early morning to reduce pod shattering losses."
+    ]
+  },
+  "Chickpea": {
+    "name": "Chickpea",
+    "family": "Fabaceae",
+    "is_legume": true,
+    "root_depth": "deep",
+    "optimal_n": [25, 55],
+    "optimal_p": [55, 82],
+    "optimal_k": [70, 95],
+    "optimal_ph": [6.0, 8.0],
+    "optimal_temp": [16, 25],
+    "optimal_humidity": [15, 35],
+    "optimal_rainfall": [60, 95],
+    "optimal_moisture": [32, 52],
+    "preferred_soil_types": ["Black", "Loamy", "Sandy Loam"],
+    "kc_stages": {"initial": 0.40, "development": 0.75, "mid_season": 1.00, "late_season": 0.35},
+    "maturity_days": {
+      "min_total": 95,
+      "max_total": 120,
+      "stages_min": {"initial": 20, "development": 25, "mid_season": 30, "late_season": 20},
+      "stages_max": {"initial": 25, "development": 30, "mid_season": 40, "late_season": 25},
+      "source": "FAO-56 / ICAR Pulse Advisory"
+    },
+    "rotation_next": [
+      {"crop": "Cotton", "reason": "Utilizes deep profile improvements and nitrogen fixation from chickpea."},
+      {"crop": "Sorghum", "reason": "Low-water cereal pairs well with chickpea in dryland cropping."},
+      {"crop": "Maize", "reason": "Capitalizes on enriched nitrogen reserves."}
+    ],
+    "harvest_indicators": [
+      "Majority of pods turn reddish-brown or straw-yellow.",
+      "Leaves dry and drop, and seeds harden inside dry pods.",
+      "Avoid delaying harvest past full pod dryness to limit shattering."
+    ]
+  },
+  "Green Bean": {
+    "name": "Green Bean",
+    "family": "Fabaceae",
+    "is_legume": true,
+    "root_depth": "shallow",
+    "optimal_n": [15, 35],
+    "optimal_p": [40, 65],
+    "optimal_k": [25, 50],
+    "optimal_ph": [6.0, 7.0],
+    "optimal_temp": [18, 27],
+    "optimal_humidity": [55, 75],
+    "optimal_rainfall": [45, 85],
+    "optimal_moisture": [48, 68],
+    "preferred_soil_types": ["Loamy", "Sandy Loam", "Red"],
+    "kc_stages": {"initial": 0.50, "development": 0.80, "mid_season": 1.05, "late_season": 0.90},
+    "maturity_days": {
+      "min_total": 75,
+      "max_total": 90,
+      "stages_min": {"initial": 15, "development": 25, "mid_season": 25, "late_season": 10},
+      "stages_max": {"initial": 20, "development": 30, "mid_season": 30, "late_season": 10},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Bean/green)"
+    },
+    "rotation_next": [
+      {"crop": "Tomato", "reason": "Follows legume nitrogen fixation while rotating botanical families."},
+      {"crop": "Cabbage", "reason": "Leafy Brassica thrives on newly fixed soil nitrogen."},
+      {"crop": "Carrot", "reason": "Improves bed depth utilization without sharing bean diseases."}
+    ],
+    "harvest_indicators": [
+      "Pods are crisp, bright green, and snap cleanly when bent.",
+      "Seeds inside pods are just beginning to swell slightly.",
+      "Regular picking encourages prolonged pod setting."
+    ]
+  },
+  "Pea": {
+    "name": "Pea",
+    "family": "Fabaceae",
+    "is_legume": true,
+    "root_depth": "shallow",
+    "optimal_n": [15, 35],
+    "optimal_p": [40, 65],
+    "optimal_k": [30, 55],
+    "optimal_ph": [6.0, 7.2],
+    "optimal_temp": [12, 20],
+    "optimal_humidity": [55, 75],
+    "optimal_rainfall": [40, 75],
+    "optimal_moisture": [45, 65],
+    "preferred_soil_types": ["Loamy", "Sandy Loam", "Clay Loam"],
+    "kc_stages": {"initial": 0.50, "development": 0.80, "mid_season": 1.15, "late_season": 1.05},
+    "maturity_days": {
+      "min_total": 90,
+      "max_total": 100,
+      "stages_min": {"initial": 15, "development": 25, "mid_season": 35, "late_season": 15},
+      "stages_max": {"initial": 20, "development": 30, "mid_season": 35, "late_season": 15},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Pea)"
+    },
+    "rotation_next": [
+      {"crop": "Potato", "reason": "Cool-season root/tuber benefits from light soil structure and nitrogen boost."},
+      {"crop": "Cabbage", "reason": "Supports high leaf growth with reduced synthetic urea."},
+      {"crop": "Maize", "reason": "Great warm-season follower as temperatures rise."}
+    ],
+    "harvest_indicators": [
+      "Pods appear plump, rounded, and bright green.",
+      "Peas taste sweet and tender before starch hardens.",
+      "Harvest gently with two hands to protect tender vines."
+    ]
+  },
+  "Sorghum": {
+    "name": "Sorghum",
+    "family": "Poaceae",
+    "is_legume": false,
+    "root_depth": "deep",
+    "optimal_n": [50, 85],
+    "optimal_p": [25, 50],
+    "optimal_k": [25, 45],
+    "optimal_ph": [5.8, 7.8],
+    "optimal_temp": [24, 34],
+    "optimal_humidity": [40, 68],
+    "optimal_rainfall": [40, 80],
+    "optimal_moisture": [35, 58],
+    "preferred_soil_types": ["Black", "Red", "Loamy"],
+    "kc_stages": {"initial": 0.35, "development": 0.70, "mid_season": 1.05, "late_season": 0.55},
+    "maturity_days": {
+      "min_total": 120,
+      "max_total": 130,
+      "stages_min": {"initial": 20, "development": 30, "mid_season": 40, "late_season": 30},
+      "stages_max": {"initial": 20, "development": 35, "mid_season": 45, "late_season": 30},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Sorghum)"
+    },
+    "rotation_next": [
+      {"crop": "Groundnut", "reason": "Restores soil nitrogen and disrupts striga weed pressure."},
+      {"crop": "Chickpea", "reason": "Pairs seamlessly in semi-arid low-rainfall farming systems."},
+      {"crop": "Soybean", "reason": "Replenishes nutrients and improves organic carbon."}
+    ],
+    "harvest_indicators": [
+      "Grains harden fully and show a dark layer at the base of the kernel.",
+      "Upper leaves turn reddish-brown and panicles dry uniformly.",
+      "Grain moisture near 18–20% (dry down to 12–13% before storing)."
+    ]
+  },
+  "Millet": {
+    "name": "Millet",
+    "family": "Poaceae",
+    "is_legume": false,
+    "root_depth": "medium",
+    "optimal_n": [35, 65],
+    "optimal_p": [20, 40],
+    "optimal_k": [20, 40],
+    "optimal_ph": [5.5, 7.5],
+    "optimal_temp": [25, 35],
+    "optimal_humidity": [35, 65],
+    "optimal_rainfall": [30, 65],
+    "optimal_moisture": [30, 52],
+    "preferred_soil_types": ["Sandy Loam", "Red", "Loamy"],
+    "kc_stages": {"initial": 0.30, "development": 0.65, "mid_season": 1.00, "late_season": 0.30},
+    "maturity_days": {
+      "min_total": 105,
+      "max_total": 140,
+      "stages_min": {"initial": 15, "development": 25, "mid_season": 40, "late_season": 25},
+      "stages_max": {"initial": 20, "development": 30, "mid_season": 55, "late_season": 35},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Millet)"
+    },
+    "rotation_next": [
+      {"crop": "Groundnut", "reason": "Nitrogen-fixing legume revitalizes light sandy dryland soils."},
+      {"crop": "Chickpea", "reason": "Excellent moisture-efficient follow-up pulse crop."},
+      {"crop": "Lentil", "reason": "Rebuilds nitrogen reserves with low water demand."}
+    ],
+    "harvest_indicators": [
+      "Earheads turn hard, compact, and golden-brown.",
+      "Lower foliage dries and grains resist fingernail crushing.",
+      "Protect drying panicles from bird damage near maturity."
+    ]
+  },
+  "Sunflower": {
+    "name": "Sunflower",
+    "family": "Asteraceae",
+    "is_legume": false,
+    "root_depth": "deep",
+    "optimal_n": [50, 85],
+    "optimal_p": [35, 60],
+    "optimal_k": [40, 65],
+    "optimal_ph": [6.0, 7.5],
+    "optimal_temp": [20, 30],
+    "optimal_humidity": [45, 70],
+    "optimal_rainfall": [45, 85],
+    "optimal_moisture": [40, 62],
+    "preferred_soil_types": ["Loamy", "Black", "Red"],
+    "kc_stages": {"initial": 0.35, "development": 0.75, "mid_season": 1.10, "late_season": 0.35},
+    "maturity_days": {
+      "min_total": 125,
+      "max_total": 130,
+      "stages_min": {"initial": 20, "development": 35, "mid_season": 45, "late_season": 25},
+      "stages_max": {"initial": 25, "development": 35, "mid_season": 45, "late_season": 25},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Sunflower)"
+    },
+    "rotation_next": [
+      {"crop": "Wheat", "reason": "Balances soil extraction and breaks Sclerotinia fungus pressure."},
+      {"crop": "Soybean", "reason": "Adds nitrogen after deep oilseed root mining."},
+      {"crop": "Maize", "reason": "Breaks Asteraceae pest cycles effectively."}
+    ],
+    "harvest_indicators": [
+      "Back of flower heads turns lemon-yellow to light brown and bracts dry.",
+      "Seeds feel firm, plump, and striped/black with moisture around 12–15%.",
+      "Harvest heads before birds and lodging reduce yield."
+    ]
+  },
+  "Pepper": {
+    "name": "Pepper",
+    "family": "Solanaceae",
+    "is_legume": false,
+    "root_depth": "medium",
+    "optimal_n": [65, 105],
+    "optimal_p": [40, 65],
+    "optimal_k": [45, 75],
+    "optimal_ph": [5.8, 7.0],
+    "optimal_temp": [20, 30],
+    "optimal_humidity": [58, 78],
+    "optimal_rainfall": [55, 105],
+    "optimal_moisture": [50, 70],
+    "preferred_soil_types": ["Loamy", "Sandy Loam", "Red"],
+    "kc_stages": {"initial": 0.60, "development": 0.85, "mid_season": 1.05, "late_season": 0.90},
+    "maturity_days": {
+      "min_total": 120,
+      "max_total": 210,
+      "stages_min": {"initial": 25, "development": 35, "mid_season": 40, "late_season": 20},
+      "stages_max": {"initial": 30, "development": 40, "mid_season": 110, "late_season": 30},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Pepper)"
+    },
+    "rotation_next": [
+      {"crop": "Green Bean", "reason": "Breaks Solanaceae root diseases and rebuilds nitrogen."},
+      {"crop": "Onion", "reason": "Minimizes fungal and bacterial wilt carry-over."},
+      {"crop": "Cabbage", "reason": "Alternative leaf crop utilizing mid-season residual nutrients."}
+    ],
+    "harvest_indicators": [
+      "Pods reach full cultivar size with firm, glossy walls.",
+      "For dry chili markets, wait until full red coloration and slight wrinkling begin.",
+      "Cut stems cleanly with shears to avoid damaging branches."
+    ]
+  },
+  "Cucumber": {
+    "name": "Cucumber",
+    "family": "Cucurbitaceae",
+    "is_legume": false,
+    "root_depth": "shallow",
+    "optimal_n": [55, 90],
+    "optimal_p": [35, 60],
+    "optimal_k": [45, 75],
+    "optimal_ph": [6.0, 7.0],
+    "optimal_temp": [22, 30],
+    "optimal_humidity": [65, 85],
+    "optimal_rainfall": [50, 95],
+    "optimal_moisture": [55, 75],
+    "preferred_soil_types": ["Sandy Loam", "Loamy", "Alluvial"],
+    "kc_stages": {"initial": 0.60, "development": 0.80, "mid_season": 1.00, "late_season": 0.75},
+    "maturity_days": {
+      "min_total": 105,
+      "max_total": 130,
+      "stages_min": {"initial": 20, "development": 30, "mid_season": 40, "late_season": 15},
+      "stages_max": {"initial": 25, "development": 35, "mid_season": 50, "late_season": 20},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Cucumber)"
+    },
+    "rotation_next": [
+      {"crop": "Pea", "reason": "Rebuilds nitrogen and reduces powdery mildew and wilt risks."},
+      {"crop": "Carrot", "reason": "Root crop from a distinct family keeps soil balanced."},
+      {"crop": "Cabbage", "reason": "Brassica breaks Cucurbitaceae pest cycles cleanly."}
+    ],
+    "harvest_indicators": [
+      "Fruits are uniform, dark green, firm, and cylindrical before yellowing starts.",
+      "Spines on skin rub off gently and flesh feels crisp.",
+      "Pick frequently to prevent over-mature fruit from halting vine flowering."
+    ]
+  },
+  "Eggplant": {
+    "name": "Eggplant",
+    "family": "Solanaceae",
+    "is_legume": false,
+    "root_depth": "medium",
+    "optimal_n": [65, 105],
+    "optimal_p": [40, 65],
+    "optimal_k": [45, 70],
+    "optimal_ph": [5.8, 6.8],
+    "optimal_temp": [21, 31],
+    "optimal_humidity": [58, 78],
+    "optimal_rainfall": [55, 100],
+    "optimal_moisture": [50, 70],
+    "preferred_soil_types": ["Loamy", "Clay Loam", "Red"],
+    "kc_stages": {"initial": 0.60, "development": 0.85, "mid_season": 1.05, "late_season": 0.90},
+    "maturity_days": {
+      "min_total": 130,
+      "max_total": 140,
+      "stages_min": {"initial": 30, "development": 40, "mid_season": 40, "late_season": 20},
+      "stages_max": {"initial": 30, "development": 40, "mid_season": 45, "late_season": 25},
+      "source": "Soil Whisperer IEEE Paper Table 3/4 (Eggplant)"
+    },
+    "rotation_next": [
+      {"crop": "Groundnut", "reason": "Replenishes nitrogen and disrupts bacterial wilt in Solanaceae beds."},
+      {"crop": "Onion", "reason": "Helps suppress soil pests and breaks eggplant blight cycles."},
+      {"crop": "Cabbage", "reason": "Complementary nutrient profile for the following season."}
+    ],
+    "harvest_indicators": [
+      "Fruit skin appears deeply colored and highly glossy.",
+      "Flesh springs back slowly when pressed lightly with a thumb.",
+      "Dull skin indicates seeds are turning bitter and fruit is past peak."
+    ]
+  }
+}

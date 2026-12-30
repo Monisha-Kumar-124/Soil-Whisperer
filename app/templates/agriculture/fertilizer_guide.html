@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Fertilizer Guide{% endblock %}
+{% block page_title %}Fertilizer Recommendation Guide{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="sw-card">
+      <div class="sw-card-header"><h2 class="sw-card-title"><i class="fa-solid fa-leaf me-2 text-success"></i>Nutrient Assessment</h2></div>
+      <div class="sw-card-body">
+        <form method="POST" data-loading-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="crop_name">Crop</label>
+              <select id="crop_name" name="crop_name" class="form-select">
+                {% for c in crop_options %}<option value="{{ c }}" {% if form_values.crop_name == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="growth_stage">Growth Stage</label>
+              <select id="growth_stage" name="growth_stage" class="form-select">
+                {% for g in growth_stages %}<option value="{{ g }}" {% if form_values.growth_stage == g %}selected{% endif %}>{{ g }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold" for="nitrogen">Nitrogen (N)</label>
+              <input type="number" step="0.1" min="0" max="300" id="nitrogen" name="nitrogen" class="form-control" value="{{ form_values.nitrogen }}" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold" for="phosphorus">Phosphorus (P)</label>
+              <input type="number" step="0.1" min="0" max="200" id="phosphorus" name="phosphorus" class="form-control" value="{{ form_values.phosphorus }}" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold" for="potassium">Potassium (K)</label>
+              <input type="number" step="0.1" min="0" max="300" id="potassium" name="potassium" class="form-control" value="{{ form_values.potassium }}" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold" for="ph">Soil pH</label>
+              <input type="number" step="0.1" min="3" max="10" id="ph" name="ph" class="form-control" value="{{ form_values.ph }}" required>
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="has_lab_test" name="has_lab_test" {% if form_values.has_lab_test %}checked{% endif %}>
+                <label class="form-check-label small" for="has_lab_test">These values come from a certified laboratory soil test / Soil Health Card</label>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-sw w-100 mt-4" data-loading-label="Evaluating..."><i class="fa-solid fa-leaf me-2"></i>Generate Fertilizer Guidance</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="sw-card mb-4">
+      <div class="sw-card-header">
+        <h2 class="sw-card-title">{{ result.crop_name }} — {{ result.growth_stage }}</h2>
+        <span class="badge {{ 'bg-success' if result.has_lab_test else 'bg-warning text-dark' }}">
+          {{ 'Lab Test Confirmed' if result.has_lab_test else 'Category Guidance Only' }}
+        </span>
+      </div>
+      <div class="sw-card-body">
+        <div class="row g-3 mb-3">
+          {% for key, item in result.nutrient_status.items() %}
+          <div class="col-6 col-md-3">
+            <div class="p-2 px-3 rounded-3 border bg-light">
+              <div class="small text-muted">{{ key }} ({{ item.value }})</div>
+              <div class="fw-bold {{ 'text-danger' if item.status == 'Low' else 'text-warning' if item.status == 'High' else 'text-success' }}">{{ item.status }}</div>
+              <div class="progress mt-1" style="height:6px;">
+                <div class="progress-bar {{ 'bg-danger' if item.status == 'Low' else 'bg-warning' if item.status == 'High' else 'bg-success' }}" style="width: {{ item.pct }}%;"></div>
+              </div>
+              <div style="font-size:0.7rem;" class="text-muted mt-1">Opt: {{ item.optimal }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <h3 class="h6 fw-bold text-success">Recommended Fertilizer Categories</h3>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {% for cat in result.categories %}<span class="badge sw-badge-sage p-2">{{ cat }}</span>{% endfor %}
+        </div>
+
+        <p class="small mb-2"><strong>Why Recommended:</strong> {{ result.reason }}</p>
+        <p class="small mb-2"><strong>Application Guidance:</strong> {{ result.guidance }}</p>
+        <div class="alert alert-warning small py-2 mb-0"><i class="fa-solid fa-shield-halved me-1"></i><strong>Precautions:</strong> {{ result.precautions }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="sw-card">
+      <div class="sw-card-header"><h2 class="sw-card-title">Past Fertilizer Guidance</h2></div>
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Date</th><th>Crop</th><th>Stage</th><th>Lab Test</th><th>Recommended Category</th></tr></thead>
+          <tbody>
+            {% if history %}
+              {% for h in history %}
+              <tr>
+                <td>{{ h.created_at.strftime('%b %d') }}</td>
+                <td class="fw-semibold">{{ h.crop_name }}</td>
+                <td>{{ h.growth_stage }}</td>
+                <td>{{ 'Yes' if h.has_lab_test else 'No' }}</td>
+                <td class="small">{{ h.recommended_category }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No fertilizer recommendations recorded yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

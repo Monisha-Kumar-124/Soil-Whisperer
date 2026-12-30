@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Weather{% endblock %}
+{% block page_title %}Weather &amp; 5-Day Forecast{% endblock %}
+
+{% block content %}
+<div class="sw-card mb-4">
+  <div class="sw-card-body">
+    <form method="POST" class="row g-2 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-7">
+        <label class="form-label small fw-semibold" for="location">Location</label>
+        <input type="text" id="location" name="location" class="form-control" value="{{ query_loc }}" placeholder="Enter city or district (e.g., Puducherry)">
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-sw w-100"><i class="fa-solid fa-magnifying-glass me-2"></i>Check Weather</button>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" name="force_refresh" value="1" class="btn btn-sw-outline w-100"><i class="fa-solid fa-rotate me-1"></i>Refresh</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if weather.available %}
+<div class="sw-welcome-banner mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-md-6">
+      <div class="small opacity-75"><i class="fa-solid fa-location-dot me-1"></i> {{ weather.location }}</div>
+      <div class="display-4 fw-bold">{{ weather.temperature }}°C</div>
+      <div class="fs-5">{{ weather.condition }}</div>
+      <div class="small opacity-75 mt-1">Source: {{ weather.source }}{% if weather.cached %} (cached){% endif %} · Updated {{ weather.fetched_at }}</div>
+    </div>
+    <div class="col-md-6">
+      <div class="row g-2 text-center">
+        <div class="col-4"><div class="p-3 rounded-3" style="background:rgba(255,255,255,0.14);"><i class="fa-solid fa-droplet mb-1"></i><div class="fw-bold">{{ weather.humidity }}%</div><div class="small opacity-75">Humidity</div></div></div>
+        <div class="col-4"><div class="p-3 rounded-3" style="background:rgba(255,255,255,0.14);"><i class="fa-solid fa-cloud-rain mb-1"></i><div class="fw-bold">{{ weather.rainfall }} mm</div><div class="small opacity-75">Rainfall</div></div></div>
+        <div class="col-4"><div class="p-3 rounded-3" style="background:rgba(255,255,255,0.14);"><i class="fa-solid fa-wind mb-1"></i><div class="fw-bold">{{ weather.wind_speed }} km/h</div><div class="small opacity-75">Wind</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if irrigation_note %}
+<div class="alert alert-success border-0 shadow-sm mb-4">
+  <i class="fa-solid fa-droplet me-2"></i><strong>Irrigation Impact:</strong> {{ irrigation_note }}
+</div>
+{% endif %}
+
+{% if weather.forecast %}
+<div class="row g-3 mb-4">
+  {% for day in weather.forecast %}
+  <div class="col-6 col-md">
+    <div class="sw-card p-3 text-center h-100">
+      <div class="small fw-semibold text-muted">{{ day.date }}</div>
+      <i class="fa-solid {{ day.icon or 'fa-cloud-sun' }} fa-2x text-success my-2"></i>
+      <div class="fw-bold">{{ day.temp_max }}° / {{ day.temp_min }}°C</div>
+      <div class="small text-muted">{{ day.condition }}</div>
+      <div class="small mt-1"><i class="fa-solid fa-cloud-rain text-primary me-1"></i>{{ day.rainfall }} mm · {{ day.humidity|int }}% RH</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% else %}
+<div class="alert alert-warning shadow-sm border-0 mb-4" role="alert">
+  <i class="fa-solid fa-cloud-slash me-2"></i><strong>Live weather unavailable:</strong> {{ weather.error }}
+</div>
+{% endif %}
+
+<div class="sw-card">
+  <div class="sw-card-header"><h2 class="sw-card-title">Weather Snapshot History</h2></div>
+  <div class="table-responsive">
+    <table class="table sw-table mb-0">
+      <thead><tr><th>Fetched (UTC)</th><th>Location</th><th>Temp</th><th>Humidity</th><th>Rainfall</th><th>Wind</th><th>Source</th></tr></thead>
+      <tbody>
+        {% if wx_history %}
+          {% for w in wx_history %}
+          <tr>
+            <td>{{ w.fetched_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ w.location }}</td>
+            <td>{{ w.temperature }}°C</td>
+            <td>{{ w.humidity }}%</td>
+            <td>{{ w.rainfall }} mm</td>
+            <td>{{ w.wind_speed }} km/h</td>
+            <td><span class="badge sw-badge-sage">{{ w.source }}</span></td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-3">No weather history saved yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

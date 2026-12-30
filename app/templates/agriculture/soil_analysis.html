@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Soil Analysis{% endblock %}
+{% block page_title %}Soil Health Analysis{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="sw-card">
+      <div class="sw-card-header">
+        <h2 class="sw-card-title"><i class="fa-solid fa-flask-vial me-2 text-success"></i>Soil Parameters</h2>
+      </div>
+      <div class="sw-card-body">
+        <form method="POST" data-loading-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="data_source">Measurement Source</label>
+            <select id="data_source" name="data_source" class="form-select">
+              <option value="manual_lab_test" {% if form_values.data_source == 'manual_lab_test' %}selected{% endif %}>Manual Entry / Lab Test</option>
+              <option value="iot_sensor" {% if form_values.data_source == 'iot_sensor' %}selected{% endif %}>IoT Soil Sensor Reading</option>
+              <option value="demo_sample" {% if form_values.data_source == 'demo_sample' %}selected{% endif %}>Demonstration Sample (Non-Field)</option>
+            </select>
+            <div class="form-text">We clearly distinguish real sensor/lab inputs from demonstration values.</div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-4">
+              <label class="form-label small fw-semibold" for="nitrogen">Nitrogen (N)</label>
+              <input type="number" step="0.1" min="0" max="300" id="nitrogen" name="nitrogen" class="form-control" value="{{ form_values.nitrogen }}" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold" for="phosphorus">Phosphorus (P)</label>
+              <input type="number" step="0.1" min="0" max="200" id="phosphorus" name="phosphorus" class="form-control" value="{{ form_values.phosphorus }}" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold" for="potassium">Potassium (K)</label>
+              <input type="number" step="0.1" min="0" max="300" id="potassium" name="potassium" class="form-control" value="{{ form_values.potassium }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold" for="ph">Soil pH</label>
+              <input type="number" step="0.1" min="3" max="10" id="ph" name="ph" class="form-control" value="{{ form_values.ph }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold" for="moisture">Moisture (%)</label>
+              <input type="number" step="0.1" min="0" max="100" id="moisture" name="moisture" class="form-control" value="{{ form_values.moisture }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold" for="temperature">Soil Temp (°C)</label>
+              <input type="number" step="0.1" min="-5" max="60" id="temperature" name="temperature" class="form-control" value="{{ form_values.temperature }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold" for="organic_carbon">Organic Carbon (%)</label>
+              <input type="number" step="0.01" min="0" max="15" id="organic_carbon" name="organic_carbon" class="form-control" value="{{ form_values.organic_carbon }}" placeholder="Optional">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold" for="soil_type">Soil Type</label>
+              <select id="soil_type" name="soil_type" class="form-select">
+                {% for s in soil_types %}<option value="{{ s }}" {% if form_values.soil_type == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-sw w-100 mt-4" data-loading-label="Analyzing Soil...">
+            <i class="fa-solid fa-microscope me-2"></i>Run Soil Health Analysis
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="sw-card mb-4">
+      <div class="sw-card-header">
+        <div>
+          <h2 class="sw-card-title">Soil Health Overview</h2>
+          <div class="small text-muted">Source: <strong>{{ 'Demonstration Sample' if result.data_source == 'demo_sample' else 'IoT Sensor Reading' if result.data_source == 'iot_sensor' else 'Manual Entry / Lab Test' }}</strong> · {{ result.soil_type }}</div>
+        </div>
+        <div class="text-end">
+          <div class="h3 fw-bold mb-0" style="color:var(--sw-forest);">{{ result.health_score }}/100</div>
+          <span class="badge {{ 'bg-success' if result.health_status == 'Optimal' else 'bg-warning text-dark' if result.health_status == 'Moderate' else 'bg-danger' }}">{{ result.health_status }}</span>
+        </div>
+      </div>
+      <div class="sw-card-body">
+        {% if result.data_source == 'demo_sample' %}
+        <div class="alert alert-warning small py-2"><i class="fa-solid fa-circle-info me-1"></i>This record is labeled as a <strong>Demonstration Sample</strong>, not a real soil measurement.</div>
+        {% endif %}
+
+        <div class="sw-chart-wrap mb-3" style="height:210px;">
+          <canvas id="soilNutrientChart"
+            data-labels='{{ result.parameters | map(attribute="name") | list | tojson }}'
+            data-values='{{ result.parameters | map(attribute="score") | list | tojson }}'></canvas>
+        </div>
+
+        <p class="small bg-light border rounded-3 p-2 px-3"><strong>pH Interpretation:</strong> {{ result.ph_interpretation }}</p>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <h3 class="h6 fw-bold text-danger">Potential Deficiencies</h3>
+            {% if result.deficiencies %}
+            <ul class="small mb-0 ps-3">{% for d in result.deficiencies %}<li>{{ d }}</li>{% endfor %}</ul>
+            {% else %}
+            <p class="small text-success mb-0"><i class="fa-solid fa-circle-check me-1"></i>No critical deficiencies detected.</p>
+            {% endif %}
+          </div>
+          <div class="col-md-6">
+            <h3 class="h6 fw-bold text-success">Suitable Crops</h3>
+            <div class="d-flex flex-wrap gap-1">
+              {% for c in result.suitable_crops %}
+              <span class="badge sw-badge-sage">{{ c.crop }} ({{ c.match_pct }}%)</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <h3 class="h6 fw-bold mt-3">Improvement Recommendations</h3>
+        <ul class="small text-muted mb-0 ps-3">{% for r in result.recommendations %}<li>{{ r }}</li>{% endfor %}</ul>
+      </div>
+    </div>
+    {% else %}
+    <div class="sw-card mb-4 p-5 text-center">
+      <div class="sw-stat-icon sw-icon-beige mx-auto mb-3"><i class="fa-solid fa-flask-vial"></i></div>
+      <h2 class="h5 fw-bold">Analyze Your Soil Profile</h2>
+      <p class="small text-muted mb-0">View parameter scores, nutrient status chart, pH interpretation, deficiencies, and matching crops.</p>
+    </div>
+    {% endif %}
+
+    <div class="sw-card">
+      <div class="sw-card-header"><h2 class="sw-card-title">Soil Analysis History</h2></div>
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Date</th><th>Source</th><th>N / P / K</th><th>pH</th><th>Moisture</th><th>Score</th></tr></thead>
+          <tbody>
+            {% if history %}
+              {% for h in history %}
+              <tr>
+                <td>{{ h.created_at.strftime('%b %d') }}</td>
+                <td><span class="badge {{ 'bg-warning text-dark' if h.data_source == 'demo_sample' else 'sw-badge-sage' }}">{{ h.data_source_label }}</span></td>
+                <td>{{ h.nitrogen|int }} / {{ h.phosphorus|int }} / {{ h.potassium|int }}</td>
+                <td>{{ h.ph }}</td>
+                <td>{{ h.moisture }}%</td>
+                <td class="fw-semibold">{{ h.health_score }}/100</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-3">No soil analyses saved yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Harvest Prediction{% endblock %}
+{% block page_title %}Harvest Time Prediction{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="sw-card">
+      <div class="sw-card-header"><h2 class="sw-card-title"><i class="fa-solid fa-calendar-check me-2 text-success"></i>Crop Maturity Inputs</h2></div>
+      <div class="sw-card-body">
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label small fw-semibold" for="crop_name">Crop</label>
+              <select id="crop_name" name="crop_name" class="form-select">
+                {% for c in crop_options %}<option value="{{ c }}" {% if form_values.crop_name == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="sowing_date">Sowing Date</label>
+              <input type="date" id="sowing_date" name="sowing_date" class="form-control" value="{{ form_values.sowing_date }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="growing_conditions">Growing Conditions</label>
+              <select id="growing_conditions" name="growing_conditions" class="form-select">
+                <option value="normal" {% if form_values.growing_conditions == 'normal' %}selected{% endif %}>Normal</option>
+                <option value="warm" {% if form_values.growing_conditions == 'warm' %}selected{% endif %}>Warmer than average</option>
+                <option value="cool" {% if form_values.growing_conditions == 'cool' %}selected{% endif %}>Cooler than average</option>
+                <option value="water_stress" {% if form_values.growing_conditions == 'water_stress' %}selected{% endif %}>Water stress</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="variety">Variety (Optional)</label>
+              <input type="text" id="variety" name="variety" class="form-control" value="{{ form_values.variety }}" placeholder="e.g., Hybrid">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="location">Location (Optional)</label>
+              <input type="text" id="location" name="location" class="form-control" value="{{ form_values.location }}">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-sw w-100 mt-4"><i class="fa-solid fa-clock me-2"></i>Estimate Harvest Window</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="sw-card mb-4">
+      <div class="sw-card-header">
+        <h2 class="sw-card-title">{{ result.crop_name }} Growth &amp; Harvest Estimate</h2>
+        <span class="badge bg-success">{{ result.current_stage }}</span>
+      </div>
+      <div class="sw-card-body">
+        <div class="row g-3 text-center mb-3">
+          <div class="col-4">
+            <div class="p-3 bg-light rounded-3 border">
+              <div class="small text-muted">Expected Midpoint</div>
+              <div class="fw-bold" style="color:var(--sw-forest);">{{ result.expected_harvest_date.strftime('%b %d, %Y') }}</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 bg-light rounded-3 border">
+              <div class="small text-muted">Days Remaining</div>
+              <div class="fw-bold text-success">{{ result.days_remaining }} days</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 bg-light rounded-3 border">
+              <div class="small text-muted">Maturity Window</div>
+              <div class="fw-bold">{{ result.estimated_min_days }}–{{ result.estimated_max_days }} d</div>
+            </div>
+          </div>
+        </div>
+
+        <label class="small fw-semibold mb-1">FAO Crop Growth Timeline ({{ result.progress_pct }}% elapsed)</label>
+        <div class="sw-timeline mb-3">
+          {% for st in result.timeline_stages %}
+          <div class="sw-stage-seg sw-stage-{{ st.state }}" style="width: {{ st.width_pct }}%;" title="{{ st.start_date }} to {{ st.end_date }}">
+            <div class="fw-semibold">{{ st.name }}</div>
+            <div style="font-size:0.7rem;opacity:0.9;">{{ st.days }} d</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="alert alert-light border small mb-3">
+          <strong>Estimate Note:</strong> {{ result.readiness_guidance }}<br>
+          <span class="text-muted">Source: {{ result.source }} · {{ result.condition_note }}</span>
+        </div>
+
+        <h3 class="h6 fw-bold">Field Harvest Readiness Indicators</h3>
+        <ul class="small text-muted mb-0 ps-3">{% for ind in result.harvest_indicators %}<li>{{ ind }}</li>{% endfor %}</ul>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="sw-card">
+      <div class="sw-card-header"><h2 class="sw-card-title">Saved Harvest Predictions</h2></div>
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Crop</th><th>Sown</th><th>Est. Harvest</th><th>Stage</th><th>Days Left</th></tr></thead>
+          <tbody>
+            {% if history %}
+              {% for h in history %}
+              <tr>
+                <td class="fw-semibold">{{ h.crop_name }}</td>
+                <td>{{ h.sowing_date.strftime('%b %d, %Y') }}</td>
+                <td>{{ h.expected_harvest_date.strftime('%b %d, %Y') }}</td>
+                <td><span class="badge sw-badge-sage">{{ h.current_stage }}</span></td>
+                <td>{{ h.days_remaining }} d</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No harvest predictions saved yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Farming History{% endblock %}
+{% block page_title %}Farming History &amp; Analytics{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="sw-card p-3"><div class="sw-stat-label">Irrigation Checks (7d / 30d)</div><div class="sw-stat-value">{{ stats.weekly_irrigation_checks }} / {{ stats.monthly_irrigation_checks }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="sw-card p-3"><div class="sw-stat-label">Soil Tests (7d / 30d)</div><div class="sw-stat-value">{{ stats.weekly_soil_tests }} / {{ stats.monthly_soil_tests }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="sw-card p-3"><div class="sw-stat-label">Registered Crops</div><div class="sw-stat-value">{{ stats.total_crops }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="sw-card p-3"><div class="sw-stat-label">Water Logged (30d)</div><div class="sw-stat-value">{{ stats.total_water_logged_mm }} mm</div></div></div>
+</div>
+
+<div class="sw-card">
+  <div class="sw-card-header flex-wrap">
+    <ul class="nav nav-pills card-header-pills" id="historyTabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabCrops">My Crops</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabSoil">Soil Tests</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabIrrigation">Irrigation</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabFertilizer">Fertilizer</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabHarvest">Harvests</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabRecs">Crop ML</button></li>
+    </ul>
+    <a href="{{ url_for('agriculture.reports') }}" class="btn btn-sm btn-sw-outline"><i class="fa-solid fa-file-arrow-down me-1"></i>Download Reports</a>
+  </div>
+  <div class="tab-content p-3">
+    <!-- Crops Tab -->
+    <div class="tab-pane fade show active" id="tabCrops">
+      <form method="POST" action="{{ url_for('agriculture.add_farmer_crop') }}" class="row g-2 align-items-end p-3 bg-light border rounded-3 mb-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold mb-1">Crop</label>
+          <select name="crop_name" class="form-select form-select-sm">{% for c in crop_choices %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold mb-1">Field</label>
+          <input type="text" name="field_name" class="form-control form-control-sm" value="Main Field">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold mb-1">Area (ac)</label>
+          <input type="number" step="0.1" min="0.05" name="area_acres" class="form-control form-control-sm" placeholder="1.0">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold mb-1">Sowing Date</label>
+          <input type="date" name="sowing_date" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2"><button type="submit" class="btn btn-sw btn-sm w-100"><i class="fa-solid fa-plus me-1"></i>Add Crop</button></div>
+      </form>
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Crop</th><th>Field</th><th>Area</th><th>Sowing</th><th>Est. Harvest</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% if crops %}
+              {% for c in crops %}
+              <tr>
+                <td class="fw-semibold">{{ c.crop_name }}</td>
+                <td>{{ c.field_name }}</td>
+                <td>{{ c.area_acres or '—' }}</td>
+                <td>{{ c.sowing_date or '—' }}</td>
+                <td>{{ c.expected_harvest_date or '—' }}</td>
+                <td><span class="badge {{ 'bg-success' if c.status == 'active' else 'sw-badge-sage' }}">{{ c.status|title }}</span></td>
+                <td class="d-flex gap-1">
+                  {% if c.status == 'active' %}
+                  <form method="POST" action="{{ url_for('agriculture.update_crop_status', crop_id=c.id) }}" class="m-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="status" value="harvested">
+                    <button class="btn btn-sm btn-outline-success" title="Mark harvested"><i class="fa-solid fa-check"></i></button>
+                  </form>
+                  {% endif %}
+                  <form method="POST" action="{{ url_for('agriculture.delete_farmer_crop', crop_id=c.id) }}" class="m-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-outline-danger" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="7" class="text-center text-muted py-3">No crops registered yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Soil Tab -->
+    <div class="tab-pane fade" id="tabSoil">
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Date</th><th>Source</th><th>Soil</th><th>N / P / K</th><th>pH</th><th>Moisture</th><th>Score</th></tr></thead>
+          <tbody>
+            {% for s in soils %}
+            <tr><td>{{ s.created_at.strftime('%Y-%m-%d') }}</td><td><span class="badge {{ 'bg-warning text-dark' if s.data_source == 'demo_sample' else 'sw-badge-sage' }}">{{ s.data_source_label }}</span></td><td>{{ s.soil_type }}</td><td>{{ s.nitrogen|int }}/{{ s.phosphorus|int }}/{{ s.potassium|int }}</td><td>{{ s.ph }}</td><td>{{ s.moisture }}%</td><td>{{ s.health_score }}/100 ({{ s.health_status }})</td></tr>
+            {% else %}<tr><td colspan="7" class="text-center text-muted py-3">No soil analyses yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Irrigation Tab -->
+    <div class="tab-pane fade" id="tabIrrigation">
+      <h3 class="h6 fw-bold mb-2">ML Predictions</h3>
+      <div class="table-responsive mb-3">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Date</th><th>Crop</th><th>Moist/Target</th><th>ETo</th><th>Decision</th><th>Depth</th></tr></thead>
+          <tbody>
+            {% for p in predictions %}
+            <tr><td>{{ p.created_at.strftime('%Y-%m-%d') }}</td><td>{{ p.crop_name }}</td><td>{{ p.soil_moisture|int }}%/{{ p.expected_moisture|int }}%</td><td>{{ p.eto_mm_day }}</td><td>{{ 'Irrigate' if p.watering_required else 'Hold' }}</td><td>{{ p.recommended_water_mm }} mm</td></tr>
+            {% else %}<tr><td colspan="6" class="text-center text-muted py-3">No irrigation predictions yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <h3 class="h6 fw-bold mb-2">Logged Farmer Actions</h3>
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Date</th><th>Crop</th><th>Action</th><th>Water (mm)</th><th>Duration</th></tr></thead>
+          <tbody>
+            {% for a in irrigation_actions %}
+            <tr><td>{{ a.irrigated_at.strftime('%Y-%m-%d') }}</td><td>{{ a.crop_name }}</td><td>{{ a.action_taken.replace('_',' ')|title }}</td><td>{{ a.water_applied_mm or 0 }}</td><td>{{ a.duration_minutes or 0 }} min</td></tr>
+            {% else %}<tr><td colspan="5" class="text-center text-muted py-3">No irrigation actions logged yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Fertilizer Tab -->
+    <div class="tab-pane fade" id="tabFertilizer">
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Date</th><th>Crop</th><th>Stage</th><th>Lab Verified</th><th>Category</th></tr></thead>
+          <tbody>
+            {% for f in fertilizers %}
+            <tr><td>{{ f.created_at.strftime('%Y-%m-%d') }}</td><td>{{ f.crop_name }}</td><td>{{ f.growth_stage }}</td><td>{{ 'Yes' if f.has_lab_test else 'No' }}</td><td>{{ f.recommended_category }}</td></tr>
+            {% else %}<tr><td colspan="5" class="text-center text-muted py-3">No fertilizer guidance records yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Harvest Tab -->
+    <div class="tab-pane fade" id="tabHarvest">
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Crop</th><th>Sowing</th><th>Expected Harvest</th><th>Stage</th><th>Days Left</th></tr></thead>
+          <tbody>
+            {% for h in harvests %}
+            <tr><td>{{ h.crop_name }}</td><td>{{ h.sowing_date }}</td><td>{{ h.expected_harvest_date }}</td><td>{{ h.current_stage }}</td><td>{{ h.days_remaining }}</td></tr>
+            {% else %}<tr><td colspan="5" class="text-center text-muted py-3">No harvest predictions yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Crop ML Tab -->
+    <div class="tab-pane fade" id="tabRecs">
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Date</th><th>Top Crop</th><th>Model Prob.</th><th>N / P / K</th><th>pH</th><th>Soil</th></tr></thead>
+          <tbody>
+            {% for r in crop_recs %}
+            <tr><td>{{ r.created_at.strftime('%Y-%m-%d') }}</td><td>{{ r.top_crop }}</td><td>{{ (r.top_confidence * 100)|round(1) if r.top_confidence is not none else '—' }}%</td><td>{{ r.nitrogen|int }}/{{ r.phosphorus|int }}/{{ r.potassium|int }}</td><td>{{ r.ph }}</td><td>{{ r.soil_type }}</td></tr>
+            {% else %}<tr><td colspan="6" class="text-center text-muted py-3">No crop recommendation history yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Smart Irrigation{% endblock %}
+{% block page_title %}Smart Irrigation Prediction{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="sw-card">
+      <div class="sw-card-header">
+        <h2 class="sw-card-title"><i class="fa-solid fa-droplet me-2 text-success"></i>Irrigation Inputs</h2>
+        {% if model_metrics %}
+        <span class="badge sw-badge-sage" title="Random Forest held-out test accuracy">RF Acc: {{ (model_metrics.classifier.accuracy * 100)|round(1) }}%</span>
+        {% endif %}
+      </div>
+      <div class="sw-card-body">
+        <div class="mb-3 d-flex align-items-center flex-wrap gap-2">
+          <button type="button" id="swFillWeatherBtn" class="btn btn-sm btn-sw-outline" data-weather-url="{{ url_for('agriculture.api_current_weather') }}">
+            <i class="fa-solid fa-cloud-arrow-down me-1"></i>Auto-fill Live Weather
+          </button>
+          <span id="swWeatherFillStatus" class="small text-muted"></span>
+        </div>
+
+        <form method="POST" data-loading-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" id="weather_source" name="weather_source" value="{{ form_values.weather_source }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="crop">Crop</label>
+              <select id="crop" name="crop" class="form-select">
+                {% for c in crop_options %}<option value="{{ c }}" {% if form_values.crop == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="custom_crop">Or Other Crop</label>
+              <input type="text" id="custom_crop" name="custom_crop" class="form-control" value="{{ form_values.custom_crop }}" placeholder="Optional custom crop">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold" for="soil_moisture">Soil Moisture (%)</label>
+              <input type="number" step="0.1" min="0" max="100" id="soil_moisture" name="soil_moisture" class="form-control" value="{{ form_values.soil_moisture }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold" for="expected_moisture">Expected Moisture (%)</label>
+              <input type="number" step="0.1" min="0" max="100" id="expected_moisture" name="expected_moisture" class="form-control" value="{{ form_values.expected_moisture }}" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold" for="temperature">Temp (°C)</label>
+              <input type="number" step="0.1" min="-10" max="60" id="temperature" name="temperature" class="form-control" value="{{ form_values.temperature }}" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold" for="rainfall">Rainfall (mm)</label>
+              <input type="number" step="0.1" min="0" max="500" id="rainfall" name="rainfall" class="form-control" value="{{ form_values.rainfall }}" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold" for="humidity">Humidity (%)</label>
+              <input type="number" step="0.1" min="0" max="100" id="humidity" name="humidity" class="form-control" value="{{ form_values.humidity }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold" for="days_since_last_irrigation">Days Since Last Irrigation</label>
+              <input type="number" min="0" max="60" id="days_since_last_irrigation" name="days_since_last_irrigation" class="form-control" value="{{ form_values.days_since_last_irrigation }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold" for="soil_type">Soil Type</label>
+              <select id="soil_type" name="soil_type" class="form-select">
+                {% for s in soil_types %}<option value="{{ s }}" {% if form_values.soil_type == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-sw w-100 mt-4" data-loading-label="Predicting...">
+            <i class="fa-solid fa-droplet me-2"></i>Predict Irrigation Need
+          </button>
+        </form>
+        {% if model_metrics %}
+        <div class="alert alert-light border small text-muted mt-3 mb-0">
+          <strong>Blaney-Criddle ETo + Random Forest:</strong> F1 <strong>{{ (model_metrics.classifier.f1 * 100)|round(1) }}%</strong>, ROC-AUC <strong>{{ model_metrics.classifier.roc_auc }}</strong>, Depth MAE <strong>{{ model_metrics.regressor.mae_mm }} mm</strong> ({{ model_metrics.total_rows }} training rows).
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="sw-card mb-4 border-2 {% if result.watering_required %}border-warning{% else %}border-success{% endif %}">
+      <div class="sw-card-body">
+        {% if result.warning_message %}
+        <div class="alert alert-warning small py-2"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ result.warning_message }}</div>
+        {% endif %}
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+          <div>
+            <span class="badge {{ 'bg-warning text-dark' if result.watering_required else 'bg-success' }} mb-1">
+              {{ 'WATERING REQUIRED' if result.watering_required else 'NO WATERING REQUIRED' }}
+            </span>
+            <h2 class="h4 fw-bold mb-0">{{ result.recommendation }}</h2>
+          </div>
+          <div class="text-end">
+            <div class="small text-muted">Model Probability</div>
+            <div class="h4 fw-bold text-success mb-0">{{ result.confidence_pct }}%</div>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3 text-center">
+          <div class="col-4"><div class="p-2 rounded-3 bg-light border"><div class="small text-muted">Blaney-Criddle ETo</div><div class="fw-bold">{{ result.eto_mm_day }} mm/d</div></div></div>
+          <div class="col-4"><div class="p-2 rounded-3 bg-light border"><div class="small text-muted">Suggested Depth</div><div class="fw-bold">{{ result.recommended_water_mm }} mm</div></div></div>
+          <div class="col-4"><div class="p-2 rounded-3 bg-light border"><div class="small text-muted">Humidity / Rain</div><div class="fw-bold">{{ result.inputs.humidity|round(0)|int }}% / {{ result.inputs.rainfall }} mm</div></div></div>
+        </div>
+
+        <p class="small mb-2"><strong>Suggested Watering Window:</strong> {{ result.suggested_time }}</p>
+        <p class="small text-muted mb-3"><strong>Reasoning:</strong> {{ result.reason }}</p>
+
+        <!-- Quick Log Action Form -->
+        <form method="POST" action="{{ url_for('agriculture.log_irrigation_action') }}" class="p-3 bg-light border rounded-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="prediction_id" value="{{ saved_prediction_id or '' }}">
+          <input type="hidden" name="crop_name" value="{{ result.inputs.crop }}">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold mb-1">Action Taken</label>
+              <select name="action_taken" class="form-select form-select-sm">
+                <option value="irrigated">Irrigated</option>
+                <option value="skipped">Skipped</option>
+                <option value="delayed">Delayed</option>
+                <option value="rain_covered">Covered by Rain</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold mb-1">Water Applied (mm)</label>
+              <input type="number" step="0.1" min="0" name="water_applied_mm" class="form-control form-control-sm" value="{{ result.recommended_water_mm }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold mb-1">Duration (min)</label>
+              <input type="number" min="0" name="duration_minutes" class="form-control form-control-sm" value="30">
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-sw btn-sm w-100">Log</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="sw-card mb-4">
+      <div class="sw-card-header"><h2 class="sw-card-title">Prediction History</h2></div>
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Date</th><th>Crop</th><th>Moist/Target</th><th>ETo</th><th>Decision</th><th>Depth</th></tr></thead>
+          <tbody>
+            {% if predictions %}
+              {% for p in predictions %}
+              <tr>
+                <td>{{ p.created_at.strftime('%b %d') }}</td>
+                <td class="fw-semibold">{{ p.crop_name }}</td>
+                <td>{{ p.soil_moisture|round(0)|int }}% / {{ p.expected_moisture|round(0)|int }}%</td>
+                <td>{{ p.eto_mm_day }} mm/d</td>
+                <td><span class="badge {{ 'bg-warning text-dark' if p.watering_required else 'bg-success' }}">{{ 'Irrigate' if p.watering_required else 'Hold' }}</span></td>
+                <td>{{ p.recommended_water_mm }} mm</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-3">No predictions yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sw-card">
+      <div class="sw-card-header"><h2 class="sw-card-title">Logged Farmer Irrigation Actions</h2></div>
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Date</th><th>Crop</th><th>Action</th><th>Water Applied</th><th>Duration</th></tr></thead>
+          <tbody>
+            {% if actions %}
+              {% for a in actions %}
+              <tr>
+                <td>{{ a.irrigated_at.strftime('%b %d') }}</td>
+                <td class="fw-semibold">{{ a.crop_name }}</td>
+                <td><span class="badge sw-badge-sage">{{ a.action_taken.replace('_', ' ')|title }}</span></td>
+                <td>{{ a.water_applied_mm or 0 }} mm</td>
+                <td>{{ a.duration_minutes or 0 }} min</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No farmer irrigation actions logged yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

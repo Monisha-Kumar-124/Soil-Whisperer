@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% set standalone_layout = true %}
+{% block title %}Welcome{% endblock %}
+
+{% block public_content %}
+<nav class="navbar navbar-expand-lg navbar-dark" style="background:#163a2a;">
+  <div class="container py-1">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ url_for('dashboard.landing') }}">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Soil Whisperer" width="34" height="34">
+      <span>Soil Whisperer</span>
+    </a>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm px-3">Sign In</a>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-sm px-3 fw-semibold text-success">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<section class="sw-hero py-5">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge rounded-pill mb-3 px-3 py-2" style="background:rgba(149,213,178,0.2);color:#d8f3dc;">
+          <i class="fa-solid fa-seedling me-1"></i> AI-Powered Smart Agriculture Platform
+        </span>
+        <h1 class="display-5 fw-bold mb-3">Listen to Your Soil.<br>Grow a Better Future.</h1>
+        <p class="lead opacity-90 mb-4" style="max-width:580px;">
+          Combine Blaney-Criddle evapotranspiration modeling, Random Forest crop &amp; irrigation predictions,
+          soil health diagnostics, weather insights, and crop planning in one clean farmer dashboard.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg fw-semibold text-success px-4">
+            <i class="fa-solid fa-user-plus me-2"></i>Create Free Account
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">
+            <i class="fa-solid fa-right-to-bracket me-2"></i>Farmer Sign In
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="bg-white text-dark rounded-4 p-4 shadow-lg">
+          <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Platform Capabilities</h2>
+          <div class="d-flex flex-column gap-3">
+            <div class="d-flex align-items-start gap-3">
+              <div class="sw-stat-icon sw-icon-green"><i class="fa-solid fa-droplet"></i></div>
+              <div>
+                <div class="fw-bold">Dynamic Smart Irrigation</div>
+                <div class="small text-muted">Random Forest + Blaney-Criddle ETo predicts watering needs, depth, and ideal time windows.</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-start gap-3">
+              <div class="sw-stat-icon sw-icon-beige"><i class="fa-solid fa-seedling"></i></div>
+              <div>
+                <div class="fw-bold">ML Crop Recommendation</div>
+                <div class="small text-muted">Matches soil N-P-K, pH, rainfall, temperature, humidity, and texture to suitable crops.</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-start gap-3">
+              <div class="sw-stat-icon sw-icon-blue"><i class="fa-solid fa-cloud-sun-rain"></i></div>
+              <div>
+                <div class="fw-bold">Weather &amp; Harvest Timeline</div>
+                <div class="small text-muted">5-day weather integration plus FAO growth-stage harvest estimates and rotation planning.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      {% set features = [
+        ('fa-flask-vial', 'Soil Health Analysis', 'Transparent nutrient scoring, pH interpretation, deficiency alerts, and source-labeled measurements.'),
+        ('fa-leaf', 'Fertilizer Guide', 'Stage-aware nutrient category guidance with safety precautions grounded in soil test verification.'),
+        ('fa-arrows-rotate', 'Crop Rotation Planner', 'Botanical family rotation and legume nitrogen restoration across a visual 3-cycle timeline.'),
+        ('fa-file-pdf', 'History &amp; Reports', 'Track every soil test, crop cycle, and irrigation event with downloadable CSV and PDF reports.')
+      ] %}
+      {% for icon, title, desc in features %}
+      <div class="col-md-6 col-lg-3">
+        <div class="sw-card sw-card-hover p-4 h-100">
+          <div class="sw-stat-icon sw-icon-green mb-3"><i class="fa-solid {{ icon }}"></i></div>
+          <h3 class="h6 fw-bold text-dark">{{ title }}</h3>
+          <p class="small text-muted mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<footer class="py-4 border-top bg-white">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted">
+    <span><strong>Soil Whisperer</strong> — {{ app_tagline }}</span>
+    <span>&copy; {{ current_year }} Built with Flask, SQLAlchemy, Scikit-learn &amp; Bootstrap 5</span>
+  </div>
+</footer>
+{% endblock %}

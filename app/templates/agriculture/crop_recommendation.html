@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Crop Recommendation{% endblock %}
+{% block page_title %}Crop Recommendation (ML){% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="sw-card">
+      <div class="sw-card-header">
+        <h2 class="sw-card-title"><i class="fa-solid fa-seedling me-2 text-success"></i>Soil &amp; Climate Inputs</h2>
+        {% if model_metrics %}
+        <span class="badge sw-badge-sage" title="Held-out test accuracy on starter dataset">RF Test Acc: {{ (model_metrics.accuracy * 100)|round(1) }}%</span>
+        {% endif %}
+      </div>
+      <div class="sw-card-body">
+        <form method="POST" data-loading-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-4">
+              <label class="form-label small fw-semibold" for="nitrogen">Nitrogen (N)</label>
+              <input type="number" step="0.1" min="0" max="300" id="nitrogen" name="nitrogen" class="form-control" value="{{ form_values.nitrogen }}" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold" for="phosphorus">Phosphorus (P)</label>
+              <input type="number" step="0.1" min="0" max="200" id="phosphorus" name="phosphorus" class="form-control" value="{{ form_values.phosphorus }}" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-semibold" for="potassium">Potassium (K)</label>
+              <input type="number" step="0.1" min="0" max="300" id="potassium" name="potassium" class="form-control" value="{{ form_values.potassium }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold" for="ph">Soil pH</label>
+              <input type="number" step="0.1" min="3" max="10" id="ph" name="ph" class="form-control" value="{{ form_values.ph }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold" for="temperature">Temperature (°C)</label>
+              <input type="number" step="0.1" min="-5" max="55" id="temperature" name="temperature" class="form-control" value="{{ form_values.temperature }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold" for="humidity">Humidity (%)</label>
+              <input type="number" step="0.1" min="1" max="100" id="humidity" name="humidity" class="form-control" value="{{ form_values.humidity }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold" for="rainfall">Rainfall (mm)</label>
+              <input type="number" step="0.1" min="0" max="600" id="rainfall" name="rainfall" class="form-control" value="{{ form_values.rainfall }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="soil_type">Soil Type</label>
+              <select id="soil_type" name="soil_type" class="form-select">
+                {% for s in soil_types %}
+                <option value="{{ s }}" {% if form_values.soil_type == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="location">Location</label>
+              <input type="text" id="location" name="location" class="form-control" value="{{ form_values.location }}" placeholder="Optional city/district">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-sw w-100 mt-4" data-loading-label="Analyzing...">
+            <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Recommend Suitable Crops
+          </button>
+        </form>
+        {% if model_metrics %}
+        <div class="alert alert-light border small text-muted mt-3 mb-0">
+          <strong>Model transparency:</strong> Random Forest trained on <code>{{ model_metrics.dataset_path }}</code> ({{ model_metrics.total_rows }} rows, {{ model_metrics.num_classes }} crops). Held-out test Macro F1: <strong>{{ (model_metrics.macro_f1 * 100)|round(1) }}%</strong>. Probabilities reflect model class votes on a starter agronomic dataset; verify with local field advisories.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="sw-card mb-4">
+      <div class="sw-card-header">
+        <h2 class="sw-card-title"><i class="fa-solid fa-award me-2 text-success"></i>Top Recommended Crops</h2>
+        <span class="badge bg-success">Model Probabilities</span>
+      </div>
+      <div class="sw-card-body">
+        {% for rec in result.recommendations %}
+        <div class="p-3 rounded-3 border mb-3 {% if loop.first %}bg-light border-success{% endif %}">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div>
+              <span class="badge {{ 'bg-success' if loop.first else 'sw-badge-sage' }} me-2">#{{ loop.index }}</span>
+              <strong class="fs-5" style="color:var(--sw-forest);">{{ rec.crop }}</strong>
+              <span class="small text-muted ms-2">{{ rec.family }} · Maturity: {{ rec.maturity_range }}</span>
+              {% if rec.is_legume %}<span class="badge sw-badge-earth ms-1">Legume N-Fixer</span>{% endif %}
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-bold text-success">{{ rec.confidence_pct }}%</span>
+              <form method="POST" action="{{ url_for('agriculture.add_farmer_crop') }}" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="crop_name" value="{{ rec.crop }}">
+                <input type="hidden" name="status" value="planned">
+                <button type="submit" class="btn btn-sm btn-sw-outline"><i class="fa-solid fa-plus me-1"></i>Add to My Crops</button>
+              </form>
+            </div>
+          </div>
+          <div class="progress mb-2" style="height:8px;">
+            <div class="progress-bar bg-success" role="progressbar" style="width: {{ rec.confidence_pct }}%;"></div>
+          </div>
+          <ul class="small text-muted mb-0 ps-3">
+            {% for reason in rec.reasons %}<li>{{ reason }}</li>{% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div class="sw-card mb-4 p-5 text-center">
+      <div class="sw-stat-icon sw-icon-green mx-auto mb-3"><i class="fa-solid fa-seedling"></i></div>
+      <h2 class="h5 fw-bold">Enter Your Soil &amp; Climate Values</h2>
+      <p class="small text-muted mb-0">Submit the form to view top crop matches with genuine Random Forest class probabilities and agronomic explanations.</p>
+    </div>
+    {% endif %}
+
+    <div class="sw-card">
+      <div class="sw-card-header"><h2 class="sw-card-title">Recent Recommendations</h2></div>
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Date</th><th>Top Crop</th><th>Model Prob.</th><th>N / P / K</th><th>pH</th><th>Soil</th></tr></thead>
+          <tbody>
+            {% if history %}
+              {% for h in history %}
+              <tr>
+                <td>{{ h.created_at.strftime('%b %d') }}</td>
+                <td class="fw-semibold">{{ h.top_crop }}</td>
+                <td>{{ (h.top_confidence * 100)|round(1) if h.top_confidence is not none else '—' }}%</td>
+                <td>{{ h.nitrogen|int }} / {{ h.phosphorus|int }} / {{ h.potassium|int }}</td>
+                <td>{{ h.ph }}</td>
+                <td>{{ h.soil_type }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-3">No past crop recommendations saved yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

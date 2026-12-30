@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Farmer Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<section class="sw-welcome-banner mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-8">
+      <div class="small opacity-75 mb-1">
+        <i class="fa-regular fa-calendar me-1"></i> {{ today_str }}
+        <span class="mx-2">|</span>
+        <i class="fa-solid fa-location-dot me-1"></i> {{ profile.display_location if profile else 'Set your location' }}
+      </div>
+      <h2 class="h3 fw-bold mb-1">Welcome back, {{ profile.full_name if profile else current_user.email }}</h2>
+      <p class="mb-0 opacity-90 small">Listen to Your Soil. Grow a Better Future. Monitor real field metrics, weather conditions, and AI-assisted farming recommendations below.</p>
+    </div>
+    <div class="col-lg-4 text-lg-end">
+      {% if weather.available %}
+      <div class="d-inline-flex align-items-center gap-3 px-3 py-2 rounded-3" style="background:rgba(255,255,255,0.14);">
+        <i class="fa-solid {{ weather.icon or 'fa-cloud-sun' }} fa-2x"></i>
+        <div class="text-start">
+          <div class="h4 fw-bold mb-0">{{ weather.temperature }}°C</div>
+          <div class="small opacity-90">{{ weather.condition }} · {{ weather.humidity }}% RH</div>
+          <div style="font-size:0.72rem;" class="opacity-75">{{ weather.source }}{% if weather.cached %} (cached){% endif %} · {{ weather.fetched_at }}</div>
+        </div>
+      </div>
+      {% else %}
+      <div class="d-inline-block text-start px-3 py-2 rounded-3 small" style="background:rgba(255,255,255,0.14);">
+        <i class="fa-solid fa-cloud-slash me-1"></i> Live weather unavailable
+        <div class="opacity-75" style="font-size:0.74rem;"><a href="{{ url_for('agriculture.weather') }}" class="text-white text-decoration-underline">View weather settings</a></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Overview Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-4">
+    <a href="{{ url_for('agriculture.history') }}" class="text-decoration-none">
+      <div class="sw-card sw-card-hover sw-stat-card">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="sw-stat-label">My Crops</div>
+            <div class="sw-stat-value">{{ active_crops|length }} Active</div>
+          </div>
+          <div class="sw-stat-icon sw-icon-green"><i class="fa-solid fa-seedling"></i></div>
+        </div>
+        <div class="small text-muted">
+          {% if active_crops %}{{ active_crops[:2]|map(attribute='crop_name')|join(', ') }}{% if active_crops|length > 2 %} +{{ active_crops|length - 2 }} more{% endif %}{% else %}Click to register active crops{% endif %}
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <a href="{{ url_for('agriculture.smart_irrigation') }}" class="text-decoration-none">
+      <div class="sw-card sw-card-hover sw-stat-card">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="sw-stat-label">Irrigation Status</div>
+            <div class="sw-stat-value">
+              {% if latest_irrigation %}
+                {{ "Water Needed" if latest_irrigation.watering_required else "Adequate" }}
+              {% else %}No Data{% endif %}
+            </div>
+          </div>
+          <div class="sw-stat-icon {{ 'sw-icon-amber' if latest_irrigation and latest_irrigation.watering_required else 'sw-icon-blue' }}">
+            <i class="fa-solid fa-droplet"></i>
+          </div>
+        </div>
+        <div class="small text-muted">
+          {% if latest_irrigation %}{{ latest_irrigation.crop_name }} · ETo {{ latest_irrigation.eto_mm_day }} mm/day{% else %}Run Smart Irrigation prediction{% endif %}
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <a href="{{ url_for('agriculture.soil_analysis') }}" class="text-decoration-none">
+      <div class="sw-card sw-card-hover sw-stat-card">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="sw-stat-label">Soil Health</div>
+            <div class="sw-stat-value">{% if latest_soil %}{{ latest_soil.health_score }}/100{% else %}Not Tested{% endif %}</div>
+          </div>
+          <div class="sw-stat-icon sw-icon-beige"><i class="fa-solid fa-flask-vial"></i></div>
+        </div>
+        <div class="small text-muted">
+          {% if latest_soil %}{{ latest_soil.health_status }} · {{ latest_soil.data_source_label }}{% else %}Analyze soil N-P-K and pH{% endif %}
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <a href="{{ url_for('agriculture.weather') }}" class="text-decoration-none">
+      <div class="sw-card sw-card-hover sw-stat-card">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="sw-stat-label">Weather Conditions</div>
+            <div class="sw-stat-value">{% if weather.available %}{{ weather.temperature }}°C{% else %}Unavailable{% endif %}</div>
+          </div>
+          <div class="sw-stat-icon sw-icon-blue"><i class="fa-solid fa-cloud-sun-rain"></i></div>
+        </div>
+        <div class="small text-muted">
+          {% if weather.available %}{{ weather.condition }} · Rain {{ weather.rainfall }} mm · Wind {{ weather.wind_speed }} km/h{% else %}{{ weather.source }} — enter location or retry{% endif %}
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <a href="{{ url_for('agriculture.harvest_prediction') }}" class="text-decoration-none">
+      <div class="sw-card sw-card-hover sw-stat-card">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="sw-stat-label">Upcoming Harvest</div>
+            <div class="sw-stat-value">
+              {% if harvest_days_remaining is not none %}{{ harvest_days_remaining }} Days{% else %}None{% endif %}
+            </div>
+          </div>
+          <div class="sw-stat-icon sw-icon-green"><i class="fa-solid fa-calendar-check"></i></div>
+        </div>
+        <div class="small text-muted">{{ harvest_label }}</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <a href="{{ url_for('agriculture.fertilizer_guide') }}" class="text-decoration-none">
+      <div class="sw-card sw-card-hover sw-stat-card">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="sw-stat-label">Fertilizer Guidance</div>
+            <div class="sw-stat-value fs-6 fw-bold mt-1">
+              {% if latest_fertilizer %}{{ latest_fertilizer.crop_name }}{% else %}Get Advice{% endif %}
+            </div>
+          </div>
+          <div class="sw-stat-icon sw-icon-green"><i class="fa-solid fa-leaf"></i></div>
+        </div>
+        <div class="small text-muted">
+          {% if latest_fertilizer %}{{ latest_fertilizer.recommended_category[:48] }}{% if latest_fertilizer.recommended_category|length > 48 %}...{% endif %}{% else %}Check nutrient deficiencies &amp; categories{% endif %}
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="sw-card mb-4">
+  <div class="sw-card-header">
+    <h2 class="sw-card-title"><i class="fa-solid fa-bolt me-2 text-success"></i>Quick Actions</h2>
+  </div>
+  <div class="sw-card-body">
+    <div class="row g-2">
+      {% set actions = [
+        (url_for('agriculture.crop_recommendation'), 'fa-seedling', 'Crop Selection'),
+        (url_for('agriculture.soil_analysis'), 'fa-flask-vial', 'Soil Analysis'),
+        (url_for('agriculture.smart_irrigation'), 'fa-droplet', 'Irrigation Prediction'),
+        (url_for('agriculture.fertilizer_guide'), 'fa-leaf', 'Fertilizer Guide'),
+        (url_for('agriculture.crop_rotation'), 'fa-arrows-rotate', 'Crop Rotation'),
+        (url_for('agriculture.harvest_prediction'), 'fa-calendar-check', 'Harvest Prediction'),
+        (url_for('agriculture.weather'), 'fa-cloud-sun', 'Weather Forecast'),
+        (url_for('agriculture.reports'), 'fa-file-arrow-down', 'Reports'),
+        (url_for('auth.profile'), 'fa-user-gear', 'Profile Settings'),
+      ] %}
+      {% for href, icon, label in actions %}
+      <div class="col-6 col-md-4 col-lg-4 col-xl-auto flex-xl-fill">
+        <a href="{{ href }}" class="sw-quick-action text-decoration-none">
+          <i class="fa-solid {{ icon }} text-success"></i><span>{{ label }}</span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- 6 Data-Driven Charts -->
+<div id="swDashboardCharts" data-charts-url="{{ url_for('dashboard.charts_data') }}" class="row g-4 mb-4">
+  <div class="col-lg-6 col-xl-4">
+    <div class="sw-card h-100">
+      <div class="sw-card-header"><h2 class="sw-card-title">Soil Moisture Levels</h2><span class="badge sw-badge-sage">%</span></div>
+      <div class="sw-card-body"><div class="sw-chart-wrap"><canvas id="chartMoisture"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-6 col-xl-4">
+    <div class="sw-card h-100">
+      <div class="sw-card-header"><h2 class="sw-card-title">Temperature Trends</h2><span class="badge sw-badge-earth">°C</span></div>
+      <div class="sw-card-body"><div class="sw-chart-wrap"><canvas id="chartTemperature"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-6 col-xl-4">
+    <div class="sw-card h-100">
+      <div class="sw-card-header"><h2 class="sw-card-title">Rainfall Statistics</h2><span class="badge sw-badge-sage">mm</span></div>
+      <div class="sw-card-body"><div class="sw-chart-wrap"><canvas id="chartRainfall"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-6 col-xl-4">
+    <div class="sw-card h-100">
+      <div class="sw-card-header"><h2 class="sw-card-title">Crop Distribution</h2></div>
+      <div class="sw-card-body"><div class="sw-chart-wrap"><canvas id="chartCrops"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-6 col-xl-4">
+    <div class="sw-card h-100">
+      <div class="sw-card-header"><h2 class="sw-card-title">Irrigation History</h2><span class="badge sw-badge-sage">mm</span></div>
+      <div class="sw-card-body"><div class="sw-chart-wrap"><canvas id="chartIrrigation"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-6 col-xl-4">
+    <div class="sw-card h-100">
+      <div class="sw-card-header"><h2 class="sw-card-title">Soil Performance Score</h2><span class="badge sw-badge-sage">0–100</span></div>
+      <div class="sw-card-body"><div class="sw-chart-wrap"><canvas id="chartPerformance"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Alerts & Recent Predictions -->
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="sw-card h-100">
+      <div class="sw-card-header">
+        <h2 class="sw-card-title"><i class="fa-solid fa-bell me-2 text-success"></i>Notifications &amp; Alerts</h2>
+        {% if unread_notifications_count > 0 %}
+        <form method="POST" action="{{ url_for('dashboard.mark_all_notifications_read') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-link btn-sm p-0 text-decoration-none">Mark all read</button>
+        </form>
+        {% endif %}
+      </div>
+      <div class="sw-card-body p-0">
+        {% if notifications %}
+        <ul class="list-group list-group-flush">
+          {% for n in notifications %}
+          <li class="list-group-item sw-notif-item {% if not n.is_read %}bg-light{% endif %}">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <span class="badge {{ 'bg-danger' if n.severity == 'alert' else 'bg-warning text-dark' if n.severity == 'warning' else 'bg-success' }} me-1">{{ n.category|title }}</span>
+                <a href="{{ n.link_url or url_for('dashboard.index') }}" class="fw-semibold text-dark">{{ n.title }}</a>
+                <div class="small text-muted mt-1">{{ n.message }}</div>
+              </div>
+              {% if not n.is_read %}
+              <button type="button" class="btn btn-sm btn-outline-success" data-mark-read-url="{{ url_for('dashboard.mark_notification_read', notification_id=n.id) }}" title="Mark as read"><i class="fa-solid fa-check"></i></button>
+              {% endif %}
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="p-4 text-center text-muted small">No alerts yet. Notifications will appear automatically from weather, soil, irrigation, and harvest rules.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="sw-card h-100">
+      <div class="sw-card-header">
+        <h2 class="sw-card-title"><i class="fa-solid fa-droplet me-2 text-success"></i>Recent Irrigation Predictions</h2>
+        <a href="{{ url_for('agriculture.smart_irrigation') }}" class="btn btn-sm btn-sw-outline">New Prediction</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Date</th><th>Crop</th><th>Moisture</th><th>ETo</th><th>Decision</th><th>Water</th></tr></thead>
+          <tbody>
+            {% if recent_predictions %}
+              {% for p in recent_predictions %}
+              <tr>
+                <td>{{ p.created_at.strftime('%b %d') }}</td>
+                <td class="fw-semibold">{{ p.crop_name }}</td>
+                <td>{{ p.soil_moisture|round(0)|int }}% / {{ p.expected_moisture|round(0)|int }}%</td>
+                <td>{{ p.eto_mm_day }} mm/d</td>
+                <td>
+                  <span class="badge {{ 'bg-warning text-dark' if p.watering_required else 'bg-success' }}">
+                    {{ 'Irrigate' if p.watering_required else 'Hold' }}
+                  </span>
+                </td>
+                <td>{{ '%.1f mm'|format(p.recommended_water_mm) if p.watering_required else '—' }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No irrigation predictions yet. Run your first check in Smart Irrigation.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

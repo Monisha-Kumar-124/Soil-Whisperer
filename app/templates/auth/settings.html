@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="sw-card">
+      <div class="sw-card-header">
+        <h2 class="sw-card-title"><i class="fa-solid fa-sliders me-2 text-success"></i>Preferences &amp; Alerts</h2>
+      </div>
+      <div class="sw-card-body">
+        <form method="POST">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.preferred_units.label(class="form-label small fw-semibold") }}
+            {{ form.preferred_units(class="form-select") }}
+          </div>
+          <h3 class="h6 fw-bold mt-4 mb-2">In-App Dashboard Notifications</h3>
+          <p class="small text-muted">Notifications appear inside your dashboard based on live weather, soil analyses, irrigation predictions, and harvest timelines. SMS/email delivery is disabled unless an external messaging service is configured.</p>
+          <div class="form-check form-switch mb-2">{{ form.notify_irrigation(class="form-check-input") }}{{ form.notify_irrigation.label(class="form-check-label") }}</div>
+          <div class="form-check form-switch mb-2">{{ form.notify_weather(class="form-check-input") }}{{ form.notify_weather.label(class="form-check-label") }}</div>
+          <div class="form-check form-switch mb-2">{{ form.notify_harvest(class="form-check-input") }}{{ form.notify_harvest.label(class="form-check-label") }}</div>
+          <div class="form-check form-switch mb-3">{{ form.notify_soil(class="form-check-input") }}{{ form.notify_soil.label(class="form-check-label") }}</div>
+          <button type="submit" class="btn btn-sw"><i class="fa-solid fa-floppy-disk me-2"></i>Save Settings</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="sw-card">
+      <div class="sw-card-header">
+        <h2 class="sw-card-title"><i class="fa-solid fa-cloud me-2 text-success"></i>Weather Service Status</h2>
+      </div>
+      <div class="sw-card-body small">
+        <ul class="list-group list-group-flush mb-3">
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Active Provider</span><strong class="text-uppercase">{{ weather_status.active_provider }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>OpenWeatherMap Key</span>
+            <span class="badge {% if weather_status.openweathermap_configured %}bg-success{% else %}bg-secondary{% endif %}">
+              {{ "Configured" if weather_status.openweathermap_configured else "Not Set" }}
+            </span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>WeatherAPI Key</span>
+            <span class="badge {% if weather_status.weatherapi_configured %}bg-success{% else %}bg-secondary{% endif %}">
+              {{ "Configured" if weather_status.weatherapi_configured else "Not Set" }}
+            </span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Open-Meteo (No Key)</span>
+            <span class="badge {% if weather_status.open_meteo_enabled %}bg-success{% else %}bg-secondary{% endif %}">
+              {{ "Enabled" if weather_status.open_meteo_enabled else "Disabled" }}
+            </span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>Cache TTL</span><strong>{{ weather_status.cache_ttl_seconds }} s</strong>
+          </li>
+        </ul>
+        <p class="text-muted mb-0">
+          API keys are loaded strictly from server environment variables (<code>.env</code>) and never exposed to browsers.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

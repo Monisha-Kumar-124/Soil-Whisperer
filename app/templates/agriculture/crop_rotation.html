@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Crop Rotation{% endblock %}
+{% block page_title %}Crop Rotation Planner{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="sw-card">
+      <div class="sw-card-header"><h2 class="sw-card-title"><i class="fa-solid fa-arrows-rotate me-2 text-success"></i>Plan Next Cycle</h2></div>
+      <div class="sw-card-body">
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="plan">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="current_crop">Current Crop</label>
+            <select id="current_crop" name="current_crop" class="form-select">
+              {% for c in crop_options %}<option value="{{ c }}" {% if form_values.current_crop == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="soil_type">Soil Type</label>
+            <select id="soil_type" name="soil_type" class="form-select">
+              {% for s in soil_types %}<option value="{{ s }}" {% if form_values.soil_type == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="season">Target Next Season</label>
+            <input type="text" id="season" name="season" class="form-control" value="{{ form_values.season }}">
+          </div>
+          <button type="submit" class="btn btn-sw w-100"><i class="fa-solid fa-diagram-project me-2"></i>Generate Rotation Plan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    {% if result %}
+    <div class="sw-card mb-4">
+      <div class="sw-card-header">
+        <h2 class="sw-card-title">3-Cycle Rotation Timeline ({{ result.current_crop }} — {{ result.current_family }})</h2>
+      </div>
+      <div class="sw-card-body">
+        <div class="row g-3 mb-4">
+          {% for step in result.timeline %}
+          <div class="col-md-4">
+            <div class="p-3 rounded-3 border h-100 {{ 'bg-light border-success' if loop.index == 2 else '' }}">
+              <div class="small text-muted fw-semibold">{{ step.cycle }}</div>
+              <div class="h5 fw-bold my-1" style="color:var(--sw-forest);">{{ step.crop }}</div>
+              <span class="badge sw-badge-earth mb-2">{{ step.family }}</span>
+              <div class="small text-muted">{{ step.focus }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <h3 class="h6 fw-bold mb-2">Recommended Succeeding Crops</h3>
+        <div class="row g-3 mb-3">
+          {% for s in result.suggestions %}
+          <div class="col-md-6">
+            <div class="p-3 border rounded-3 h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong style="color:var(--sw-forest);">{{ s.crop }}</strong>
+                  <div>
+                    {% if s.is_legume %}<span class="badge bg-success">Legume</span>{% endif %}
+                    <span class="badge sw-badge-sage">{{ s.family }}</span>
+                  </div>
+                </div>
+                <p class="small text-muted mb-2">{{ s.reason }}</p>
+              </div>
+              <form method="POST" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="save_plan">
+                <input type="hidden" name="current_crop" value="{{ result.current_crop }}">
+                <input type="hidden" name="soil_type" value="{{ form_values.soil_type }}">
+                <input type="hidden" name="season" value="{{ result.season }}">
+                <input type="hidden" name="save_next_crop" value="{{ s.crop }}">
+                <button type="submit" class="btn btn-sm btn-sw-outline w-100"><i class="fa-solid fa-bookmark me-1"></i>Save Rotation Plan</button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if result.principles %}
+        <ul class="small text-muted mb-2 ps-3">{% for p in result.principles %}<li>{{ p }}</li>{% endfor %}</ul>
+        {% endif %}
+        <div class="alert alert-light border small text-muted mb-0">{{ result.local_note }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="sw-card">
+      <div class="sw-card-header"><h2 class="sw-card-title">Saved Crop Rotation Plans</h2></div>
+      <div class="table-responsive">
+        <table class="table sw-table mb-0">
+          <thead><tr><th>Current Crop</th><th>Next Crop</th><th>Families</th><th>Season</th><th>Benefits</th></tr></thead>
+          <tbody>
+            {% if saved_rotations %}
+              {% for r in saved_rotations %}
+              <tr>
+                <td class="fw-semibold">{{ r.current_crop }}</td>
+                <td class="fw-semibold text-success">{{ r.next_crop }}</td>
+                <td class="small">{{ r.current_family }} → {{ r.next_family }}</td>
+                <td>{{ r.season }}</td>
+                <td class="small text-muted">{{ r.rotation_benefits }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No saved rotation plans yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

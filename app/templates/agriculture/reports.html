@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Downloadable Reports{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="sw-card h-100">
+      <div class="sw-card-header"><h2 class="sw-card-title"><i class="fa-solid fa-file-pdf me-2 text-danger"></i>Complete PDF Farming Report</h2></div>
+      <div class="sw-card-body d-flex flex-column justify-content-between">
+        <div>
+          <p class="text-muted small">Generate a styled, printable PDF containing your farm profile, registered crops, recent soil health analyses, smart irrigation predictions, fertilizer guidance, and harvest timeline estimates.</p>
+          <ul class="small text-muted mb-4">
+            <li>Registered Crops: <strong>{{ counts.crops }}</strong></li>
+            <li>Soil Health Analyses: <strong>{{ counts.soil }}</strong></li>
+            <li>Irrigation Predictions: <strong>{{ counts.irrigation }}</strong></li>
+            <li>Fertilizer Records: <strong>{{ counts.fertilizer }}</strong></li>
+            <li>Harvest Predictions: <strong>{{ counts.harvest }}</strong></li>
+            <li>Crop ML Recommendations: <strong>{{ counts.recommendations }}</strong></li>
+          </ul>
+        </div>
+        <a href="{{ url_for('agriculture.export_pdf') }}" class="btn btn-sw w-100 py-2">
+          <i class="fa-solid fa-download me-2"></i>Download Full PDF Report
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="sw-card h-100">
+      <div class="sw-card-header"><h2 class="sw-card-title"><i class="fa-solid fa-file-csv me-2 text-success"></i>CSV Data Exports</h2></div>
+      <div class="sw-card-body">
+        <p class="text-muted small">Export your stored records as UTF-8 CSV spreadsheets for Excel, Google Sheets, or further analysis.</p>
+        <div class="list-group">
+          {% set exports = [
+            ('all', 'Complete Farm Summary', 'Combined export across all modules'),
+            ('crops', 'Registered Crops', counts.crops ~ ' record(s)'),
+            ('soil', 'Soil Health Analyses', counts.soil ~ ' record(s)'),
+            ('irrigation', 'Irrigation Predictions', counts.irrigation ~ ' record(s)'),
+            ('fertilizer', 'Fertilizer Guidance', counts.fertilizer ~ ' record(s)'),
+            ('harvest', 'Harvest Predictions', counts.harvest ~ ' record(s)'),
+          ] %}
+          {% for key, title, sub in exports %}
+          <a href="{{ url_for('agriculture.export_csv', report_type=key) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ title }}</div>
+              <div class="small text-muted">{{ sub }}</div>
+            </div>
+            <span class="badge sw-badge-sage p-2"><i class="fa-solid fa-download me-1"></i>CSV</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

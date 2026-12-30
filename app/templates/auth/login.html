@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% set standalone_layout = true %}
+{% block title %}Sign In{% endblock %}
+
+{% block public_content %}
+<div class="sw-auth-wrap">
+  <div class="sw-card p-4 p-md-5 w-100" style="max-width: 440px;">
+    <div class="text-center mb-4">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" width="52" height="52" alt="Soil Whisperer" class="mb-2">
+      <h1 class="h4 fw-bold mb-1" style="color:var(--sw-forest);">Sign in to Soil Whisperer</h1>
+      <p class="small text-muted mb-0">Listen to Your Soil. Grow a Better Future.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }} py-2 small" role="alert">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.email.label(class="form-label small fw-semibold") }}
+        {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="farmer@example.com", autocomplete="email") }}
+        {% for err in form.email.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.password.label(class="form-label small fw-semibold") }}
+        {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Enter your password", autocomplete="current-password") }}
+        {% for err in form.password.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="form-check mb-3">
+        {{ form.remember_me(class="form-check-input") }}
+        {{ form.remember_me.label(class="form-check-label small text-muted") }}
+      </div>
+      {{ form.submit(class="btn btn-sw w-100 py-2") }}
+    </form>
+
+    <hr class="my-4">
+    <p class="text-center small text-muted mb-0">
+      New to Soil Whisperer?
+      <a href="{{ url_for('auth.register') }}" class="fw-semibold">Create a farmer account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

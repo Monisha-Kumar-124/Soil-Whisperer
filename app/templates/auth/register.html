@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% set standalone_layout = true %}
+{% block title %}Register{% endblock %}
+
+{% block public_content %}
+<div class="sw-auth-wrap">
+  <div class="sw-card p-4 p-md-5 w-100" style="max-width: 660px;">
+    <div class="text-center mb-4">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" width="48" height="48" alt="Soil Whisperer" class="mb-2">
+      <h1 class="h4 fw-bold mb-1" style="color:var(--sw-forest);">Create Your Farmer Account</h1>
+      <p class="small text-muted mb-0">Get personalized soil, weather, crop, and irrigation insights.</p>
+    </div>
+
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-md-6">
+          {{ form.full_name.label(class="form-label small fw-semibold") }}
+          {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else ""), placeholder="Full name") }}
+          {% for err in form.full_name.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          {{ form.phone.label(class="form-label small fw-semibold") }}
+          {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="+91 98765 43210") }}
+          {% for err in form.phone.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          {{ form.email.label(class="form-label small fw-semibold") }}
+          {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="you@example.com") }}
+          {% for err in form.email.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          {{ form.password.label(class="form-label small fw-semibold") }}
+          {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Min 8 chars, letters + digits") }}
+          {% for err in form.password.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          {{ form.confirm_password.label(class="form-label small fw-semibold") }}
+          {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Repeat password") }}
+          {% for err in form.confirm_password.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4">
+          {{ form.location.label(class="form-label small fw-semibold") }}
+          {{ form.location(class="form-control" + (" is-invalid" if form.location.errors else ""), placeholder="Village / City") }}
+          {% for err in form.location.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4">
+          {{ form.district.label(class="form-label small fw-semibold") }}
+          {{ form.district(class="form-control" + (" is-invalid" if form.district.errors else ""), placeholder="District") }}
+          {% for err in form.district.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4">
+          {{ form.state.label(class="form-label small fw-semibold") }}
+          {{ form.state(class="form-control" + (" is-invalid" if form.state.errors else ""), placeholder="State") }}
+          {% for err in form.state.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-sw w-100 py-2 mt-4">
+        <i class="fa-solid fa-user-plus me-2"></i>Create Farmer Account
+      </button>
+    </form>
+
+    <hr class="my-4">
+    <p class="text-center small text-muted mb-0">
+      Already registered? <a href="{{ url_for('auth.login') }}" class="fw-semibold">Sign in here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

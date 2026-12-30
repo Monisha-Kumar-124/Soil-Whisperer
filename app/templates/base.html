@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ app_name }}{% endblock %} | {{ app_name }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+{% if current_user.is_authenticated and not standalone_layout|default(false) %}
+<div class="sw-shell">
+  <aside class="sw-sidebar" id="swSidebar" aria-label="Main navigation">
+    <a href="{{ url_for('dashboard.index') }}" class="sw-brand text-decoration-none">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Soil Whisperer Logo">
+      <div class="sw-brand-text">
+        <div class="sw-brand-title">Soil Whisperer</div>
+        <div class="sw-brand-sub">Smart Agriculture Platform</div>
+      </div>
+    </a>
+
+    <ul class="sw-nav">
+      <li class="sw-nav-section">Overview</li>
+      <li>
+        <a href="{{ url_for('dashboard.index') }}" class="sw-nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+          <i class="fa-solid fa-gauge-high"></i><span class="sw-nav-label">Dashboard</span>
+        </a>
+      </li>
+
+      <li class="sw-nav-section">Smart Farming</li>
+      <li>
+        <a href="{{ url_for('agriculture.crop_recommendation') }}" class="sw-nav-link {% if request.endpoint == 'agriculture.crop_recommendation' %}active{% endif %}">
+          <i class="fa-solid fa-seedling"></i><span class="sw-nav-label">Crop Recommendation</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('agriculture.soil_analysis') }}" class="sw-nav-link {% if request.endpoint == 'agriculture.soil_analysis' %}active{% endif %}">
+          <i class="fa-solid fa-flask-vial"></i><span class="sw-nav-label">Soil Analysis</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('agriculture.smart_irrigation') }}" class="sw-nav-link {% if request.endpoint == 'agriculture.smart_irrigation' %}active{% endif %}">
+          <i class="fa-solid fa-droplet"></i><span class="sw-nav-label">Smart Irrigation</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('agriculture.fertilizer_guide') }}" class="sw-nav-link {% if request.endpoint == 'agriculture.fertilizer_guide' %}active{% endif %}">
+          <i class="fa-solid fa-leaf"></i><span class="sw-nav-label">Fertilizer Guide</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('agriculture.crop_rotation') }}" class="sw-nav-link {% if request.endpoint == 'agriculture.crop_rotation' %}active{% endif %}">
+          <i class="fa-solid fa-arrows-rotate"></i><span class="sw-nav-label">Crop Rotation</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('agriculture.harvest_prediction') }}" class="sw-nav-link {% if request.endpoint == 'agriculture.harvest_prediction' %}active{% endif %}">
+          <i class="fa-solid fa-calendar-check"></i><span class="sw-nav-label">Harvest Prediction</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('agriculture.weather') }}" class="sw-nav-link {% if request.endpoint == 'agriculture.weather' %}active{% endif %}">
+          <i class="fa-solid fa-cloud-sun-rain"></i><span class="sw-nav-label">Weather</span>
+        </a>
+      </li>
+
+      <li class="sw-nav-section">Records &amp; Reports</li>
+      <li>
+        <a href="{{ url_for('agriculture.history') }}" class="sw-nav-link {% if request.endpoint == 'agriculture.history' %}active{% endif %}">
+          <i class="fa-solid fa-clock-rotate-left"></i><span class="sw-nav-label">Farming History</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('agriculture.reports') }}" class="sw-nav-link {% if request.endpoint == 'agriculture.reports' %}active{% endif %}">
+          <i class="fa-solid fa-file-arrow-down"></i><span class="sw-nav-label">Reports</span>
+        </a>
+      </li>
+
+      <li class="sw-nav-section">Account</li>
+      <li>
+        <a href="{{ url_for('auth.profile') }}" class="sw-nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}">
+          <i class="fa-solid fa-user"></i><span class="sw-nav-label">My Profile</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('auth.settings') }}" class="sw-nav-link {% if request.endpoint == 'auth.settings' %}active{% endif %}">
+          <i class="fa-solid fa-gear"></i><span class="sw-nav-label">Settings</span>
+        </a>
+      </li>
+      <li>
+        <form method="POST" action="{{ url_for('auth.logout') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="sw-nav-logout">
+            <i class="fa-solid fa-right-from-bracket"></i><span class="sw-nav-label">Logout</span>
+          </button>
+        </form>
+      </li>
+    </ul>
+  </aside>
+
+  <div class="sw-overlay" id="swOverlay"></div>
+
+  <div class="sw-main">
+    <header class="sw-topbar">
+      <div class="sw-topbar-left">
+        <button type="button" class="sw-toggle-btn" id="swSidebarToggle" aria-label="Toggle navigation sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <h1 class="sw-page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <div class="dropdown">
+          <button class="btn btn-sm btn-light border position-relative rounded-3" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+            <i class="fa-solid fa-bell text-success"></i>
+            {% if unread_notifications_count > 0 %}
+            <span id="swUnreadBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.65rem;">
+              {{ unread_notifications_count }}
+            </span>
+            {% endif %}
+          </button>
+          <div class="dropdown-menu dropdown-menu-end shadow-sm border p-0" style="width: 310px;">
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom bg-light">
+              <span class="fw-semibold small">Alerts &amp; Reminders</span>
+              {% if unread_notifications_count > 0 %}
+              <form method="POST" action="{{ url_for('dashboard.mark_all_notifications_read') }}" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">Mark all read</button>
+              </form>
+              {% endif %}
+            </div>
+            <div style="max-height: 280px; overflow-y: auto;">
+              {% if header_notifications %}
+                {% for note in header_notifications %}
+                <div class="px-3 py-2 border-bottom small sw-notif-item {% if not note.is_read %}bg-light fw-semibold{% endif %}">
+                  <div class="d-flex justify-content-between gap-2">
+                    <a href="{{ note.link_url or url_for('dashboard.index') }}" class="text-dark text-decoration-none">{{ note.title }}</a>
+                    {% if not note.is_read %}
+                    <button type="button" class="btn btn-link btn-sm p-0 text-success" data-mark-read-url="{{ url_for('dashboard.mark_notification_read', notification_id=note.id) }}" title="Mark read">
+                      <i class="fa-solid fa-check"></i>
+                    </button>
+                    {% endif %}
+                  </div>
+                  <div class="text-muted fw-normal" style="font-size:0.78rem;">{{ note.message }}</div>
+                </div>
+                {% endfor %}
+              {% else %}
+                <div class="p-3 text-center text-muted small">No notifications yet.</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <a href="{{ url_for('auth.profile') }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
+          <div class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white" style="width:34px;height:34px;background:#2d6a4f;font-size:0.85rem;">
+            {{ (current_user.profile.full_name[0] if current_user.profile and current_user.profile.full_name else current_user.email[0]) | upper }}
+          </div>
+          <span class="d-none d-md-inline small fw-semibold">{{ current_user.profile.full_name if current_user.profile else current_user.email }}</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="sw-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show shadow-sm border-0" role="alert" {% if category in ('success', 'info') %}data-auto-dismiss="1"{% endif %}>
+            {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="sw-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span><strong>{{ app_name }}</strong> — {{ app_tagline }}</span>
+      <span>&copy; {{ current_year }} Smart Agriculture Decision Support</span>
+    </footer>
+  </div>
+</div>
+{% else %}
+  {% block public_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts_extra %}{% endblock %}
+</body>
+</html>
